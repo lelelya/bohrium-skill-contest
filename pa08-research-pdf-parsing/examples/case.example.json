@@ -1,0 +1,66 @@
+{
+  "case_id": "example-demo",
+  "task": "Parse the attached SYNTHETIC demo paper into a reviewable structure. Every text block must point back to a page and block. Then answer: which model has the highest Accuracy in Table 1? Include the locator of the table.",
+  "materials": [
+    {"path": "demo.pdf", "kind": "application/pdf"}
+  ],
+  "output_contract": {
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "title": {"type": "string"},
+        "authors": {"type": "array"},
+        "abstract": {"type": "string"}
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {"type": "string"},
+          "level": {"type": "number"},
+          "locator": {"type": "string"},
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {"type": "string"},
+                "locator": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "caption": {"type": "string"},
+          "locator": {"type": "string"},
+          "rows": {"type": "array"},
+          "reliable": {"type": "boolean"}
+        }
+      }
+    },
+    "figures": {"type": "array"},
+    "equations": {"type": "array"},
+    "references": {"type": "array"},
+    "status": {"type": "string"},
+    "uncertainties": {"type": "array"},
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": {"type": "string"},
+          "answer": {"type": "string"},
+          "locator": {"type": "string"}
+        }
+      }
+    }
+  }
+}

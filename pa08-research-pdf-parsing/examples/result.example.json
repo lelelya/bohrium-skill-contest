@@ -1,0 +1,325 @@
+{
+  "example": true,
+  "example_note": "SYNTHETIC demo output of examples/run_demo.py - not a formal case result",
+  "metadata": {
+    "title": "A Synthetic Demo Paper for PDF Parsing",
+    "authors": [
+      "Ada Example",
+      "Bob Sample"
+    ],
+    "abstract": "This synthetic paper exists only to demonstrate the parsing skill. It contains a repeated header, two columns, a booktabs table, a numbered equation, a figure and a short reference list. Every sentence is authored for this demo and is not a formal evaluation case."
+  },
+  "sections": [
+    {
+      "heading": "Abstract",
+      "level": 1,
+      "locator": "p1:b4",
+      "paragraphs": [
+        {
+          "text": "This synthetic paper exists only to demonstrate the parsing skill. It contains a repeated header, two columns, a booktabs table, a numbered equation, a figure and a short reference list. Every sentence is authored for this demo and is not a formal evaluation case.",
+          "locator": "p1:b5"
+        }
+      ]
+    },
+    {
+      "heading": "1 Introduction",
+      "level": 1,
+      "locator": "p1:b6",
+      "paragraphs": [
+        {
+          "text": "The parser must recover the reading order of a two-column page without mixing the left and right columns into a single interleaved stream of lines.",
+          "locator": "p1:b7"
+        },
+        {
+          "text": "It must also separate the running header and the page-number footer from the body text, and keep every paragraph locatable by page and block.",
+          "locator": "p1:b8"
+        }
+      ]
+    },
+    {
+      "heading": "2 Results",
+      "level": 1,
+      "locator": "p2:b2",
+      "paragraphs": []
+    },
+    {
+      "heading": "3 Discussion",
+      "level": 1,
+      "locator": "p2:b5",
+      "paragraphs": [
+        {
+          "text": "The minimum example can be executed offline with the Python standard library. If a third-party PDF library exists it is used first; otherwise the bundled parser reads the text layer directly.",
+          "locator": "p2:b6"
+        }
+      ]
+    },
+    {
+      "heading": "References",
+      "level": 1,
+      "locator": "p2:b9",
+      "paragraphs": [
+        {
+          "text": "[1] A. Example. A demo reference. Demo Press, 2024.",
+          "locator": "p2:b10"
+        },
+        {
+          "text": "[2] B. Sample. Another demo reference. Demo Press, 2025.",
+          "locator": "p2:b11"
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Table 1: Demo results for three models.",
+      "locator": "p2:b4",
+      "rows": [
+        [
+          "Model",
+          "Accuracy",
+          "F1"
+        ],
+        [
+          "Alpha",
+          "91.2",
+          "88.5"
+        ],
+        [
+          "Beta",
+          "89.7",
+          "86.1"
+        ],
+        [
+          "Gamma",
+          "87.3",
+          "84.9"
+        ],
+        [
+          "Delta",
+          "85.0",
+          "82.2"
+        ]
+      ],
+      "reliable": true
+    }
+  ],
+  "figures": [
+    {
+      "label": "Figure 1",
+      "caption": "Figure 1: A synthetic vector diagram.",
+      "locator": "p2:b8",
+      "page": 2,
+      "bbox": [
+        72.0,
+        455.79,
+        226.7,
+        468.84
+      ],
+      "kind": "caption-only",
+      "uncertainties": [
+        "figure graphic is vector art or could not be bounded; caption only"
+      ]
+    }
+  ],
+  "equations": [
+    {
+      "locator": "p2:b7",
+      "page": 2,
+      "number": "1",
+      "text": "E = mc^2",
+      "text_raw": "E = mc2",
+      "method": "text layer; ^/_ markers from run size+baseline, no LaTeX reconstruction",
+      "uncertainties": []
+    }
+  ],
+  "references": [
+    {
+      "index": "1",
+      "raw": "A. Example. A demo reference. Demo Press, 2024.",
+      "text": "[1] A. Example. A demo reference. Demo Press, 2024.",
+      "year": "2024",
+      "locator": "p2:b10"
+    },
+    {
+      "index": "2",
+      "raw": "B. Sample. Another demo reference. Demo Press, 2025.",
+      "text": "[2] B. Sample. Another demo reference. Demo Press, 2025.",
+      "year": "2025",
+      "locator": "p2:b11"
+    }
+  ],
+  "status": "complete",
+  "uncertainties": [],
+  "answers": [
+    {
+      "question": "Which model has the highest Accuracy in Table 1?",
+      "answer": "Alpha",
+      "locator": "p2:b4"
+    }
+  ],
+  "case_id": "example-demo",
+  "submission_meta": {
+    "case_id": "example-demo",
+    "status": "complete",
+    "sources": [
+      {
+        "locator": "p1:b1",
+        "page": 1,
+        "kind": "header",
+        "excerpt": "Demo Header - synthetic paper"
+      },
+      {
+        "locator": "p1:b2",
+        "page": 1,
+        "kind": "title",
+        "excerpt": "A Synthetic Demo Paper for PDF Parsing"
+      },
+      {
+        "locator": "p1:b3",
+        "page": 1,
+        "kind": "front",
+        "excerpt": "Ada Example and Bob Sample"
+      },
+      {
+        "locator": "p1:b4",
+        "page": 1,
+        "kind": "heading",
+        "excerpt": "Abstract"
+      },
+      {
+        "locator": "p1:b5",
+        "page": 1,
+        "kind": "paragraph",
+        "excerpt": "This synthetic paper exists only to demonstrate the parsing skill. It contains a repeated header, two columns, a booktabs table, a numbered equation, a figure and a short reference list. Every sentenc"
+      },
+      {
+        "locator": "p1:b6",
+        "page": 1,
+        "kind": "heading",
+        "excerpt": "1 Introduction"
+      },
+      {
+        "locator": "p1:b7",
+        "page": 1,
+        "kind": "paragraph",
+        "excerpt": "The parser must recover the reading order of a two-column page without mixing the left and right columns into a single interleaved stream of lines."
+      },
+      {
+        "locator": "p1:b8",
+        "page": 1,
+        "kind": "paragraph",
+        "excerpt": "It must also separate the running header and the page-number footer from the body text, and keep every paragraph locatable by page and block."
+      },
+      {
+        "locator": "p1:b9",
+        "page": 1,
+        "kind": "footer",
+        "excerpt": "1"
+      },
+      {
+        "locator": "p2:b1",
+        "page": 2,
+        "kind": "header",
+        "excerpt": "Demo Header - synthetic paper"
+      },
+      {
+        "locator": "p2:b2",
+        "page": 2,
+        "kind": "heading",
+        "excerpt": "2 Results"
+      },
+      {
+        "locator": "p2:b3",
+        "page": 2,
+        "kind": "caption",
+        "excerpt": "Table 1: Demo results for three models."
+      },
+      {
+        "locator": "p2:b4",
+        "page": 2,
+        "kind": "table",
+        "excerpt": "Table 1: Demo results for three models.\n| Model | Accuracy | F1 |\n| --- | --- | --- |\n| Alpha | 91.2 | 88.5 |\n| Beta | 89.7 | 86.1 |\n| Gamma | 87.3 | 84.9 |\n| Delta | 85.0 | 82.2 |"
+      },
+      {
+        "locator": "p2:b5",
+        "page": 2,
+        "kind": "heading",
+        "excerpt": "3 Discussion"
+      },
+      {
+        "locator": "p2:b6",
+        "page": 2,
+        "kind": "paragraph",
+        "excerpt": "The minimum example can be executed offline with the Python standard library. If a third-party PDF library exists it is used first; otherwise the bundled parser reads the text layer directly."
+      },
+      {
+        "locator": "p2:b7",
+        "page": 2,
+        "kind": "equation",
+        "excerpt": "E = mc^2"
+      },
+      {
+        "locator": "p2:b8",
+        "page": 2,
+        "kind": "caption",
+        "excerpt": "Figure 1: A synthetic vector diagram."
+      },
+      {
+        "locator": "p2:b9",
+        "page": 2,
+        "kind": "heading",
+        "excerpt": "References"
+      },
+      {
+        "locator": "p2:b10",
+        "page": 2,
+        "kind": "reference",
+        "excerpt": "[1] A. Example. A demo reference. Demo Press, 2024."
+      },
+      {
+        "locator": "p2:b11",
+        "page": 2,
+        "kind": "reference",
+        "excerpt": "[2] B. Sample. Another demo reference. Demo Press, 2025."
+      },
+      {
+        "locator": "p2:b12",
+        "page": 2,
+        "kind": "footer",
+        "excerpt": "2"
+      }
+    ],
+    "degradations": [],
+    "contract": {
+      "shape": "dict-name-spec",
+      "fields": [
+        "metadata",
+        "sections",
+        "tables",
+        "figures",
+        "equations",
+        "references",
+        "status",
+        "uncertainties",
+        "answers"
+      ],
+      "unfilled": [],
+      "patched": [
+        "answers"
+      ],
+      "warnings": []
+    },
+    "run": {
+      "generated_at": "2026-12-09T22:45:42+0800",
+      "generator": "pdflit make_result",
+      "backend": "pymupdf",
+      "backend_version": "1.24.14",
+      "elapsed_seconds": 0.36,
+      "documents": 1
+    },
+    "integrity": {
+      "sha256": "1f2c4d1448be0cbffa019ab8b047a1352f063d7f2f4164a0813c46151f631fe4",
+      "source_pages": 2
+    }
+  }
+}

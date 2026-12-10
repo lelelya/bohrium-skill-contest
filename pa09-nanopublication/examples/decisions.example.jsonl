@@ -1,0 +1,9 @@
+# decisions.jsonl example — written by the model/reviewer after reading REVIEW.md.
+# Every line is optional: candidates you do not mention keep the deterministic draft.
+# Required: {"id": "<candidate id>", "keep": false, "reason": "..."} to drop,
+#           or an object that overrides any field of a kept candidate.
+{"id": "C005", "keep": true, "subject": "the routed model", "relation": "improves", "object": "validation accuracy", "basis": "the Results paragraph reports the +3.4 point gain directly"}
+{"id": "C006", "keep": false, "reason": "stability across seeds is stated without a value or test; leave it out until it can be quoted precisely"}
+{"id": "C011", "keep": false, "reason": "training configuration, not a finding"}
+{"id": "C010", "keep": true, "text": "we cannot rule out that the gain comes from the extra router parameters", "relation": "asserts", "subject": "this study", "object": "the gain from the extra router parameters", "basis": "the paper's own stated limitation; the negation must stay visible"}
+{"evidence": "p1:b8:s1", "text": "Table 1 reports validation accuracy for both models", "relation": "measures", "subject": "Table 1", "object": "validation accuracy", "basis": "added from the raw evidence index; the table itself is not read, only the sentence that points at it"}

@@ -1,0 +1,50 @@
+{
+  "version": "1.0",
+  "note": "Maps a case's unknown output_contract field names onto the canonical result fields this skill produces. Matching order at runtime: exact name -> synonym -> nested path (paper.title -> source.title) -> normalised token match -> token overlap with a type-compatible canonical value. There is no type-only fallback: an unmapped field becomes null and is listed in degradations, because filling a field named 'title' with a status string would mislead a downstream consumer. Every decision is recorded in submission_meta.contract_mapping.",
+  "canonical_fields": {
+    "case_id": {"type": "string", "desc": "identifier copied from case.json"},
+    "assertions": {"type": "array", "desc": "the atomic assertions with bound evidence"},
+    "assertion_count": {"type": "integer", "desc": "number of assertions emitted"},
+    "sources": {"type": "array", "desc": "source metadata records (one per material)"},
+    "source": {"type": "object", "desc": "primary source metadata record"},
+    "evidence": {"type": "array", "desc": "flattened evidence items across assertions"},
+    "status": {"type": "string", "desc": "complete | partial | failed"},
+    "uncertainties": {"type": "array", "desc": "unresolved, conflicting or unavailable items"},
+    "limitations": {"type": "array", "desc": "limits of this run and of the method"},
+    "degradations": {"type": "array", "desc": "contract fields or steps that could not be produced"},
+    "coverage": {"type": "object", "desc": "focus paragraph / sentence / assertion statistics"},
+    "method": {"type": "object", "desc": "how the extraction was run (backend, normalisation, rules version)"},
+    "checks_summary": {"type": "object", "desc": "counts of quality-check codes"},
+    "notes": {"type": "array", "desc": "human-readable run notes"},
+    "schema_version": {"type": "string", "desc": "record schema version"}
+  },
+  "synonyms": {
+    "case_id": ["case_id", "caseid", "case", "id", "input_id", "case_identifier"],
+    "assertions": ["assertions", "assertion", "atomic_assertions", "claims", "statements", "findings",
+                   "nanopublications", "nanopubs", "triples", "records", "items", "entries", "results",
+                   "knowledge_units", "claim_list", "assertion_list", "output_assertions"],
+    "assertion_count": ["assertion_count", "num_assertions", "n_assertions", "total_assertions",
+                        "assertions_total", "count"],
+    "sources": ["sources", "source_records", "references_metadata", "papers", "documents",
+                "materials", "source_list"],
+    "source": ["source", "source_metadata", "paper", "paper_metadata", "document", "metadata",
+               "article", "publication", "source_info", "bibliographic_metadata"],
+    "evidence": ["evidence", "evidences", "evidence_items", "evidence_spans", "evidence_list",
+                 "supporting_evidence", "quotes", "spans"],
+    "status": ["status", "run_status", "state", "completion_status", "execution_status", "result_status"],
+    "uncertainties": ["uncertainties", "uncertainty", "uncertain_items", "unresolved", "open_questions",
+                      "unknowns", "ambiguities"],
+    "limitations": ["limitations", "limits", "constraints", "caveats", "boundary", "boundaries"],
+    "degradations": ["degradations", "degraded", "missing_fields", "unfilled", "skipped"],
+    "coverage": ["coverage", "statistics", "stats", "summary_stats", "metrics"],
+    "method": ["method", "methodology", "approach", "pipeline", "process"],
+    "checks_summary": ["checks_summary", "quality_checks", "check_summary", "validation", "qa"],
+    "notes": ["notes", "note", "comments", "remarks", "explanation"],
+    "schema_version": ["schema_version", "version", "format_version"]
+  },
+  "type_defaults": {
+    "array": ["assertions", "evidence", "sources", "uncertainties"],
+    "object": ["coverage", "method"],
+    "string": ["status"]
+  }
+}

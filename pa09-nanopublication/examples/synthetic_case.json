@@ -1,0 +1,16 @@
+{
+  "case_id": "example-synthetic-001",
+  "synthetic": true,
+  "synthetic_note": "Fabricated material for interface demonstration only. Numbers, authors and results are invented; do not cite them.",
+  "task": "Decompose the supplied excerpt into atomic, individually checkable assertions, bind each to a verbatim evidence span with a locator, and report the source metadata. Export JSON.",
+  "text": "Synthetic Note on Sparse Mixture Routing for Small Language Models\n\nAda Q. Example, Bo R. Sample\n\nAbstract\nWe study whether sparse mixture-of-experts routing helps small language models. On the synthetic MiniBench-3 corpus, our routed model improves validation accuracy by 3.4 points over a dense baseline of equal parameter count. The improvement is stable across three random seeds, although the routed model requires 18% more training memory.\n\n1 Method\nWe train both models for 40 epochs with a batch size of 64 and a learning rate of 0.0005. The router selects two of eight experts per token. Experts are initialized from the dense baseline weights.\n\n2 Results\nTable 1 reports validation accuracy for both models. The routed model reaches 71.2% accuracy, while the dense baseline reaches 67.8%. The gain drops to 1.1 points when the corpus is reduced to 10% of its examples, which suggests that routing may depend on data scale. Training throughput is 12% lower for the routed model.\n\n3 Discussion\nOur results indicate that sparse routing can improve accuracy at equal parameter count, but the memory and throughput costs are not negligible. We did not evaluate long-context inputs, and we cannot rule out that the gain comes from the extra router parameters.",
+  "output_contract": {
+    "fields": [
+      {"name": "case_id", "type": "string", "required": true},
+      {"name": "assertions", "type": "array", "required": true},
+      {"name": "sources", "type": "array", "required": true},
+      {"name": "status", "type": "string", "required": true},
+      {"name": "uncertainties", "type": "array", "required": false}
+    ]
+  }
+}
