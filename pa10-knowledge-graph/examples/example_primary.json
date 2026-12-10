@@ -1,0 +1,27 @@
+{
+  "source_id": "example-paper-1",
+  "paper": {
+    "doi": "10.0000/example.1",
+    "title": "Synthetic example paper one (example only)",
+    "authors": ["Example Author A", "Example Author B"],
+    "year": "2026",
+    "license": "CC BY 4.0 (synthetic example text)"
+  },
+  "paragraphs": [
+    {
+      "paragraph_id": "example1-p001",
+      "section": "abstract",
+      "text": "We evaluate the convolutional neural network (CNN) on a clinical image dataset. The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%. We use the CNN because it handles local texture better than the support vector machine in our experiments."
+    },
+    {
+      "paragraph_id": "example1-p002",
+      "section": "results",
+      "text": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine. Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%."
+    },
+    {
+      "paragraph_id": "example1-p003",
+      "section": "methods",
+      "text": "Training used the Adam optimiser for 200 epochs on the ImageNet dataset. Data augmentation included random horizontal flips and colour jitter, and we report the mean accuracy over five folds."
+    }
+  ]
+}

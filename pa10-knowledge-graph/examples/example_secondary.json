@@ -1,0 +1,22 @@
+{
+  "source_id": "example-paper-2",
+  "paper": {
+    "doi": "10.0000/example.2",
+    "title": "Synthetic example paper two (example only)",
+    "authors": ["Example Author C"],
+    "year": "2026",
+    "license": "CC BY 4.0 (synthetic example text)"
+  },
+  "paragraphs": [
+    {
+      "paragraph_id": "example2-p001",
+      "section": "abstract",
+      "text": "The cortical neural network (CNN) is a different model family in this study: it describes cortical columns rather than image filters. We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task."
+    },
+    {
+      "paragraph_id": "example2-p002",
+      "section": "results",
+      "text": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task. The cortical neural network (CNN) was slower but more interpretable than the recurrent neural network in our analysis."
+    }
+  ]
+}

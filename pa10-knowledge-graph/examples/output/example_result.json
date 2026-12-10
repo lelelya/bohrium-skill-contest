@@ -1,0 +1,3445 @@
+{
+  "case_id": "example-mini-two-papers",
+  "knowledge_graph": {
+    "schema_version": "kg-skill/1.0",
+    "entity_types": [
+      "researcher",
+      "material",
+      "method",
+      "task",
+      "metric",
+      "dataset",
+      "conclusion",
+      "concept"
+    ],
+    "relation_types": [
+      "uses",
+      "compares_with",
+      "outperforms",
+      "improves",
+      "evaluates_on",
+      "based_on",
+      "supports",
+      "contradicts",
+      "reports_value",
+      "concludes_about"
+    ],
+    "locator_scheme": {
+      "format": "<source_id>#<paragraph_id>:c<char_start>-<char_end>",
+      "paragraph_id_kind": "organizer JATS paragraph id (never a PDF page)",
+      "note": "paragraph_id comes from the supplied material; a PDF page number is never emitted"
+    },
+    "nodes": [
+      {
+        "id": "N001",
+        "type": "method",
+        "name": "cortical neural network",
+        "aliases": [
+          "CNN"
+        ],
+        "sources": [
+          "secondary"
+        ],
+        "confidence": 0.92,
+        "confidence_reason": "mean of per-mention confidences; bases: acronym_definition, in_text_acronym_definition, lexicon",
+        "basis": [
+          "acronym_definition",
+          "in_text_acronym_definition",
+          "lexicon"
+        ],
+        "occurrences": 5,
+        "evidence": [
+          {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p001",
+            "section": "abstract",
+            "quote": "The cortical neural network (CNN) is a different model family in this study: it describes cortical columns rather than image filters.",
+            "char_start": 0,
+            "char_end": 133,
+            "locator": "secondary#example2-p001:c0-133",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "acronym_definition",
+            "evidence_kind": "body"
+          },
+          {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p002",
+            "section": "results",
+            "quote": "The cortical neural network (CNN) was slower but more interpretable than the recurrent neural network in our analysis.",
+            "char_start": 98,
+            "char_end": 216,
+            "locator": "secondary#example2-p002:c98-216",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "acronym_definition",
+            "evidence_kind": "body"
+          }
+        ],
+        "merged_from": [
+          {
+            "source_id": "secondary",
+            "ref": "cortical neural network"
+          }
+        ],
+        "merge_basis": [],
+        "shared_term_warning": null,
+        "conclusion_text": null
+      },
+      {
+        "id": "N002",
+        "type": "method",
+        "name": "recurrent neural network",
+        "aliases": [],
+        "sources": [
+          "secondary"
+        ],
+        "confidence": 0.85,
+        "confidence_reason": "mean of per-mention confidences; bases: lexicon",
+        "basis": [
+          "lexicon"
+        ],
+        "occurrences": 3,
+        "evidence": [
+          {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p001",
+            "section": "abstract",
+            "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+            "char_start": 134,
+            "char_end": 323,
+            "locator": "secondary#example2-p001:c134-323",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          },
+          {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p002",
+            "section": "results",
+            "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+            "char_start": 0,
+            "char_end": 97,
+            "locator": "secondary#example2-p002:c0-97",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          }
+        ],
+        "merged_from": [
+          {
+            "source_id": "secondary",
+            "ref": "recurrent neural network"
+          }
+        ],
+        "merge_basis": [],
+        "shared_term_warning": null,
+        "conclusion_text": null
+      },
+      {
+        "id": "N003",
+        "type": "method",
+        "name": "neural network",
+        "aliases": [],
+        "sources": [
+          "secondary"
+        ],
+        "confidence": 0.85,
+        "confidence_reason": "mean of per-mention confidences; bases: lexicon",
+        "basis": [
+          "lexicon"
+        ],
+        "occurrences": 4,
+        "evidence": [
+          {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p001",
+            "section": "abstract",
+            "quote": "The cortical neural network (CNN) is a different model family in this study: it describes cortical columns rather than image filters.",
+            "char_start": 0,
+            "char_end": 133,
+            "locator": "secondary#example2-p001:c0-133",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          },
+          {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p002",
+            "section": "results",
+            "quote": "The cortical neural network (CNN) was slower but more interpretable than the recurrent neural network in our analysis.",
+            "char_start": 98,
+            "char_end": 216,
+            "locator": "secondary#example2-p002:c98-216",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          }
+        ],
+        "merged_from": [
+          {
+            "source_id": "secondary",
+            "ref": "neural network"
+          }
+        ],
+        "merge_basis": [],
+        "shared_term_warning": null,
+        "conclusion_text": null
+      },
+      {
+        "id": "N004",
+        "type": "method",
+        "name": "convolutional neural network",
+        "aliases": [
+          "CNN"
+        ],
+        "sources": [
+          "primary"
+        ],
+        "confidence": 0.92,
+        "confidence_reason": "mean of per-mention confidences; bases: acronym_definition, in_text_acronym_definition, lexicon",
+        "basis": [
+          "acronym_definition",
+          "in_text_acronym_definition",
+          "lexicon"
+        ],
+        "occurrences": 9,
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p001",
+            "section": "abstract",
+            "quote": "We evaluate the convolutional neural network (CNN) on a clinical image dataset.",
+            "char_start": 0,
+            "char_end": 79,
+            "locator": "primary#example1-p001:c0-79",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "acronym_definition",
+            "evidence_kind": "body"
+          },
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p002",
+            "section": "results",
+            "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+            "char_start": 0,
+            "char_end": 130,
+            "locator": "primary#example1-p002:c0-130",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "acronym_definition",
+            "evidence_kind": "body"
+          }
+        ],
+        "merged_from": [
+          {
+            "source_id": "primary",
+            "ref": "convolutional neural network"
+          }
+        ],
+        "merge_basis": [],
+        "shared_term_warning": null,
+        "conclusion_text": null
+      },
+      {
+        "id": "N005",
+        "type": "metric",
+        "name": "accuracy",
+        "aliases": [],
+        "sources": [
+          "primary",
+          "secondary"
+        ],
+        "confidence": 0.85,
+        "confidence_reason": "mean of per-mention confidences; bases: lexicon",
+        "basis": [
+          "lexicon"
+        ],
+        "occurrences": 6,
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p001",
+            "section": "abstract",
+            "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+            "char_start": 80,
+            "char_end": 200,
+            "locator": "primary#example1-p001:c80-200",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          },
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p002",
+            "section": "results",
+            "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+            "char_start": 0,
+            "char_end": 130,
+            "locator": "primary#example1-p002:c0-130",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          },
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p003",
+            "section": "methods",
+            "quote": "Data augmentation included random horizontal flips and colour jitter, and we report the mean accuracy over five folds.",
+            "char_start": 73,
+            "char_end": 191,
+            "locator": "primary#example1-p003:c73-191",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          },
+          {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p001",
+            "section": "abstract",
+            "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+            "char_start": 134,
+            "char_end": 323,
+            "locator": "secondary#example2-p001:c134-323",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          },
+          {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p002",
+            "section": "results",
+            "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+            "char_start": 0,
+            "char_end": 97,
+            "locator": "secondary#example2-p002:c0-97",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          }
+        ],
+        "merged_from": [
+          {
+            "source_id": "primary",
+            "ref": "accuracy"
+          },
+          {
+            "source_id": "secondary",
+            "ref": "accuracy"
+          }
+        ],
+        "merge_basis": [
+          {
+            "basis": "identical_surface_form",
+            "note": "same normalised name 'accuracy' and same type 'metric' in both papers",
+            "sources": [
+              "primary",
+              "secondary"
+            ],
+            "evidence": [
+              {
+                "source_id": "primary",
+                "paragraph_id": "example1-p001",
+                "quote": "ical image dataset. The CNN achieved an accuracy of 91.4% on the held-out test set, whil",
+                "locator": "primary#example1-p001:c60-148",
+                "locator_kind": "jats_paragraph_id",
+                "basis": "lexicon"
+              },
+              {
+                "source_id": "secondary",
+                "paragraph_id": "example2-p001",
+                "quote": "the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+                "locator": "secondary#example2-p001:c239-323",
+                "locator_kind": "jats_paragraph_id",
+                "basis": "lexicon"
+              }
+            ],
+            "left": {
+              "source_id": "primary",
+              "name": "accuracy",
+              "type": "metric",
+              "node": "accuracy"
+            },
+            "right": {
+              "source_id": "secondary",
+              "name": "accuracy",
+              "type": "metric",
+              "node": "accuracy"
+            }
+          }
+        ],
+        "shared_term_warning": null,
+        "conclusion_text": null
+      },
+      {
+        "id": "N006",
+        "type": "method",
+        "name": "support vector machine",
+        "aliases": [],
+        "sources": [
+          "primary"
+        ],
+        "confidence": 0.85,
+        "confidence_reason": "mean of per-mention confidences; bases: lexicon",
+        "basis": [
+          "lexicon"
+        ],
+        "occurrences": 3,
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p001",
+            "section": "abstract",
+            "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+            "char_start": 80,
+            "char_end": 200,
+            "locator": "primary#example1-p001:c80-200",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          },
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p002",
+            "section": "results",
+            "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+            "char_start": 0,
+            "char_end": 130,
+            "locator": "primary#example1-p002:c0-130",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          }
+        ],
+        "merged_from": [
+          {
+            "source_id": "primary",
+            "ref": "support vector machine"
+          }
+        ],
+        "merge_basis": [],
+        "shared_term_warning": null,
+        "conclusion_text": null
+      },
+      {
+        "id": "N007",
+        "type": "conclusion",
+        "name": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+        "aliases": [],
+        "sources": [
+          "primary"
+        ],
+        "confidence": 0.75,
+        "confidence_reason": "mean of per-mention confidences; bases: conclusion_statement",
+        "basis": [
+          "conclusion_statement"
+        ],
+        "occurrences": 1,
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p002",
+            "section": "results",
+            "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+            "char_start": 131,
+            "char_end": 230,
+            "locator": "primary#example1-p002:c131-230",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "conclusion_statement",
+            "evidence_kind": "body"
+          }
+        ],
+        "merged_from": [
+          {
+            "source_id": "primary",
+            "ref": "conclusion ablation shows that removing the convolutional neural network layers reduced accuracy to 8"
+          }
+        ],
+        "merge_basis": [],
+        "shared_term_warning": null,
+        "conclusion_text": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%."
+      },
+      {
+        "id": "N008",
+        "type": "dataset",
+        "name": "ImageNet",
+        "aliases": [],
+        "sources": [
+          "primary"
+        ],
+        "confidence": 0.85,
+        "confidence_reason": "mean of per-mention confidences; bases: lexicon",
+        "basis": [
+          "lexicon"
+        ],
+        "occurrences": 1,
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p003",
+            "section": "methods",
+            "quote": "Training used the Adam optimiser for 200 epochs on the ImageNet dataset.",
+            "char_start": 0,
+            "char_end": 72,
+            "locator": "primary#example1-p003:c0-72",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          }
+        ],
+        "merged_from": [
+          {
+            "source_id": "primary",
+            "ref": "imagenet"
+          }
+        ],
+        "merge_basis": [],
+        "shared_term_warning": null,
+        "conclusion_text": null
+      },
+      {
+        "id": "N009",
+        "type": "method",
+        "name": "Data augmentation",
+        "aliases": [],
+        "sources": [
+          "primary"
+        ],
+        "confidence": 0.85,
+        "confidence_reason": "mean of per-mention confidences; bases: lexicon",
+        "basis": [
+          "lexicon"
+        ],
+        "occurrences": 1,
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p003",
+            "section": "methods",
+            "quote": "Data augmentation included random horizontal flips and colour jitter, and we report the mean accuracy over five folds.",
+            "char_start": 73,
+            "char_end": 191,
+            "locator": "primary#example1-p003:c73-191",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "lexicon",
+            "evidence_kind": "body"
+          }
+        ],
+        "merged_from": [
+          {
+            "source_id": "primary",
+            "ref": "data augmentation"
+          }
+        ],
+        "merge_basis": [],
+        "shared_term_warning": null,
+        "conclusion_text": null
+      }
+    ],
+    "edges": [
+      {
+        "type": "evaluates_on",
+        "direction": "subject_to_object",
+        "direction_rule": "active: first entity precedes the verb",
+        "polarity": "positive",
+        "stance": "author_claim",
+        "evidence_strength": "direct",
+        "conditions": [
+          {
+            "text": "the cortical decoding task",
+            "locator": "secondary#example2-p002:c70-96"
+          }
+        ],
+        "evidence": [
+          {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p002",
+            "section": "results",
+            "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+            "char_start": 0,
+            "char_end": 97,
+            "locator": "secondary#example2-p002:c0-97",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "direct",
+            "evidence_kind": "body"
+          }
+        ],
+        "confidence": 0.82,
+        "subject": "N002",
+        "object": "N005",
+        "sources": [
+          "secondary"
+        ],
+        "id": "E001",
+        "subject_name": "recurrent neural network",
+        "object_name": "accuracy"
+      },
+      {
+        "type": "improves",
+        "direction": "subject_to_object",
+        "direction_rule": "active: first entity precedes the verb",
+        "polarity": "positive",
+        "stance": "author_claim",
+        "evidence_strength": "direct",
+        "conditions": [],
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p002",
+            "section": "results",
+            "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+            "char_start": 0,
+            "char_end": 130,
+            "locator": "primary#example1-p002:c0-130",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "direct",
+            "evidence_kind": "body"
+          },
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p002",
+            "section": "results",
+            "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+            "char_start": 131,
+            "char_end": 230,
+            "locator": "primary#example1-p002:c131-230",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "direct",
+            "evidence_kind": "body"
+          }
+        ],
+        "confidence": 0.82,
+        "subject": "N004",
+        "object": "N005",
+        "sources": [
+          "primary"
+        ],
+        "id": "E002",
+        "subject_name": "convolutional neural network",
+        "object_name": "accuracy"
+      },
+      {
+        "type": "outperforms",
+        "direction": "subject_to_object",
+        "direction_rule": "active: first entity precedes the verb",
+        "polarity": "positive",
+        "stance": "author_claim",
+        "evidence_strength": "direct",
+        "conditions": [
+          {
+            "text": "our experiments",
+            "locator": "primary#example1-p001:c291-306"
+          }
+        ],
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p001",
+            "section": "abstract",
+            "quote": "We use the CNN because it handles local texture better than the support vector machine in our experiments.",
+            "char_start": 201,
+            "char_end": 307,
+            "locator": "primary#example1-p001:c201-307",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "direct",
+            "evidence_kind": "body"
+          }
+        ],
+        "confidence": 0.82,
+        "subject": "N004",
+        "object": "N006",
+        "sources": [
+          "primary"
+        ],
+        "id": "E003",
+        "subject_name": "convolutional neural network",
+        "object_name": "support vector machine"
+      },
+      {
+        "type": "concludes_about",
+        "direction": "subject_to_object",
+        "direction_rule": "the conclusion sentence contains the object",
+        "polarity": "positive",
+        "stance": "author_claim",
+        "evidence_strength": "direct",
+        "conditions": [],
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p002",
+            "section": "results",
+            "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+            "char_start": 131,
+            "char_end": 230,
+            "locator": "primary#example1-p002:c131-230",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "direct",
+            "evidence_kind": "body"
+          }
+        ],
+        "confidence": 0.7,
+        "subject": "N007",
+        "object": "N004",
+        "sources": [
+          "primary"
+        ],
+        "id": "E004",
+        "subject_name": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+        "object_name": "convolutional neural network"
+      },
+      {
+        "type": "concludes_about",
+        "direction": "subject_to_object",
+        "direction_rule": "the conclusion sentence contains the object",
+        "polarity": "positive",
+        "stance": "author_claim",
+        "evidence_strength": "direct",
+        "conditions": [],
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p002",
+            "section": "results",
+            "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+            "char_start": 131,
+            "char_end": 230,
+            "locator": "primary#example1-p002:c131-230",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "direct",
+            "evidence_kind": "body"
+          }
+        ],
+        "confidence": 0.7,
+        "subject": "N007",
+        "object": "N005",
+        "sources": [
+          "primary"
+        ],
+        "id": "E005",
+        "subject_name": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+        "object_name": "accuracy"
+      },
+      {
+        "id": "E006",
+        "type": "reports_value",
+        "subject": "N004",
+        "object": "N005",
+        "subject_name": "convolutional neural network",
+        "object_name": "accuracy",
+        "direction": "subject_to_object",
+        "direction_rule": "the measured object precedes the metric value in the sentence",
+        "polarity": "positive",
+        "stance": "author_claim",
+        "evidence_strength": "direct",
+        "value": "91.4%",
+        "unit": "%",
+        "conditions": [
+          {
+            "text": "abstract paragraph example1-p001",
+            "locator": "primary#example1-p001:c80-200"
+          }
+        ],
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p001",
+            "section": "abstract",
+            "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+            "locator": "primary#example1-p001:c80-200",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "direct",
+            "evidence_kind": "body"
+          }
+        ],
+        "confidence": 0.8,
+        "sources": [
+          "primary"
+        ]
+      },
+      {
+        "id": "E007",
+        "type": "reports_value",
+        "subject": "N006",
+        "object": "N005",
+        "subject_name": "support vector machine",
+        "object_name": "accuracy",
+        "direction": "subject_to_object",
+        "direction_rule": "the measured object precedes the metric value in the sentence",
+        "polarity": "positive",
+        "stance": "author_claim",
+        "evidence_strength": "direct",
+        "value": "84.0%",
+        "unit": "%",
+        "conditions": [
+          {
+            "text": "abstract paragraph example1-p001",
+            "locator": "primary#example1-p001:c80-200"
+          }
+        ],
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p001",
+            "section": "abstract",
+            "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+            "locator": "primary#example1-p001:c80-200",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "direct",
+            "evidence_kind": "body"
+          }
+        ],
+        "confidence": 0.8,
+        "sources": [
+          "primary"
+        ]
+      },
+      {
+        "id": "E008",
+        "type": "reports_value",
+        "subject": "N004",
+        "object": "N005",
+        "subject_name": "convolutional neural network",
+        "object_name": "accuracy",
+        "direction": "subject_to_object",
+        "direction_rule": "the measured object precedes the metric value in the sentence",
+        "polarity": "positive",
+        "stance": "author_claim",
+        "evidence_strength": "direct",
+        "value": "86.2%",
+        "unit": "%",
+        "conditions": [
+          {
+            "text": "results paragraph example1-p002",
+            "locator": "primary#example1-p002:c131-230"
+          }
+        ],
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p002",
+            "section": "results",
+            "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+            "locator": "primary#example1-p002:c131-230",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "direct",
+            "evidence_kind": "body"
+          }
+        ],
+        "confidence": 0.8,
+        "sources": [
+          "primary"
+        ]
+      },
+      {
+        "id": "E009",
+        "type": "reports_value",
+        "subject": "N003",
+        "object": "N005",
+        "subject_name": "neural network",
+        "object_name": "accuracy",
+        "direction": "subject_to_object",
+        "direction_rule": "the measured object precedes the metric value in the sentence",
+        "polarity": "positive",
+        "stance": "author_claim",
+        "evidence_strength": "direct",
+        "value": "78.0%",
+        "unit": "%",
+        "conditions": [
+          {
+            "text": "abstract paragraph example2-p001",
+            "locator": "secondary#example2-p001:c134-323"
+          }
+        ],
+        "evidence": [
+          {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p001",
+            "section": "abstract",
+            "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+            "locator": "secondary#example2-p001:c134-323",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "direct",
+            "evidence_kind": "body"
+          }
+        ],
+        "confidence": 0.8,
+        "sources": [
+          "secondary"
+        ]
+      },
+      {
+        "id": "E010",
+        "type": "reports_value",
+        "subject": "N002",
+        "object": "N005",
+        "subject_name": "recurrent neural network",
+        "object_name": "accuracy",
+        "direction": "subject_to_object",
+        "direction_rule": "the measured object precedes the metric value in the sentence",
+        "polarity": "positive",
+        "stance": "author_claim",
+        "evidence_strength": "direct",
+        "value": "74.5%",
+        "unit": "%",
+        "conditions": [
+          {
+            "text": "results paragraph example2-p002",
+            "locator": "secondary#example2-p002:c0-97"
+          }
+        ],
+        "evidence": [
+          {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p002",
+            "section": "results",
+            "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+            "locator": "secondary#example2-p002:c0-97",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "direct",
+            "evidence_kind": "body"
+          }
+        ],
+        "confidence": 0.8,
+        "sources": [
+          "secondary"
+        ]
+      }
+    ],
+    "observations": [
+      {
+        "metric_key": "primary\u0000accuracy",
+        "metric_ref": "accuracy",
+        "metric": "accuracy",
+        "observed_on_key": "primary\u0000convolutional neural network",
+        "observed_on": "CNN",
+        "value_raw": "91.4%",
+        "value_num": 91.4,
+        "unit": "%",
+        "source_id": "primary",
+        "paragraph_id": "example1-p001",
+        "section": "abstract",
+        "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+        "locator": "primary#example1-p001:c80-200",
+        "node": "N005"
+      },
+      {
+        "metric_key": "primary\u0000accuracy",
+        "metric_ref": "accuracy",
+        "metric": "accuracy",
+        "observed_on_key": "primary\u0000support vector machine",
+        "observed_on": "support vector machine",
+        "value_raw": "84.0%",
+        "value_num": 84.0,
+        "unit": "%",
+        "source_id": "primary",
+        "paragraph_id": "example1-p001",
+        "section": "abstract",
+        "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+        "locator": "primary#example1-p001:c80-200",
+        "node": "N005"
+      },
+      {
+        "metric_key": "primary\u0000accuracy",
+        "metric_ref": "accuracy",
+        "metric": "accuracy",
+        "observed_on_key": "primary\u0000convolutional neural network",
+        "observed_on": "convolutional neural network",
+        "value_raw": "86.2%",
+        "value_num": 86.2,
+        "unit": "%",
+        "source_id": "primary",
+        "paragraph_id": "example1-p002",
+        "section": "results",
+        "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+        "locator": "primary#example1-p002:c131-230",
+        "node": "N005"
+      },
+      {
+        "metric_key": "secondary\u0000accuracy",
+        "metric_ref": "accuracy",
+        "metric": "accuracy",
+        "observed_on_key": "secondary\u0000neural network",
+        "observed_on": "neural network",
+        "value_raw": "78.0%",
+        "value_num": 78.0,
+        "unit": "%",
+        "source_id": "secondary",
+        "paragraph_id": "example2-p001",
+        "section": "abstract",
+        "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+        "locator": "secondary#example2-p001:c134-323",
+        "node": "N005"
+      },
+      {
+        "metric_key": "secondary\u0000accuracy",
+        "metric_ref": "accuracy",
+        "metric": "accuracy",
+        "observed_on_key": "secondary\u0000recurrent neural network",
+        "observed_on": "recurrent neural network",
+        "value_raw": "74.5%",
+        "value_num": 74.5,
+        "unit": "%",
+        "source_id": "secondary",
+        "paragraph_id": "example2-p002",
+        "section": "results",
+        "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+        "locator": "secondary#example2-p002:c0-97",
+        "node": "N005"
+      }
+    ],
+    "merges": [
+      {
+        "basis": "identical_surface_form",
+        "note": "same normalised name 'accuracy' and same type 'metric' in both papers",
+        "sources": [
+          "primary",
+          "secondary"
+        ],
+        "evidence": [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p001",
+            "quote": "ical image dataset. The CNN achieved an accuracy of 91.4% on the held-out test set, whil",
+            "locator": "primary#example1-p001:c60-148",
+            "locator_kind": "jats_paragraph_id",
+            "basis": "lexicon"
+          },
+          {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p001",
+            "quote": "the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+            "locator": "secondary#example2-p001:c239-323",
+            "locator_kind": "jats_paragraph_id",
+            "basis": "lexicon"
+          }
+        ],
+        "left": {
+          "source_id": "primary",
+          "name": "accuracy",
+          "type": "metric",
+          "node": "accuracy"
+        },
+        "right": {
+          "source_id": "secondary",
+          "name": "accuracy",
+          "type": "metric",
+          "node": "accuracy"
+        }
+      },
+      {
+        "basis": "in_text_acronym_definition",
+        "note": "'CNN' is defined as 'convolutional neural network' in primary; the acronym and the expansion are one object inside that paper",
+        "sources": [
+          "primary"
+        ],
+        "left": {
+          "source_id": "primary",
+          "name": "convolutional neural network",
+          "type": "method"
+        },
+        "right": {
+          "source_id": "primary",
+          "name": "CNN",
+          "type": "method"
+        },
+        "evidence": []
+      },
+      {
+        "basis": "in_text_acronym_definition",
+        "note": "'CNN' is defined as 'cortical neural network' in secondary; the acronym and the expansion are one object inside that paper",
+        "sources": [
+          "secondary"
+        ],
+        "left": {
+          "source_id": "secondary",
+          "name": "cortical neural network",
+          "type": "method"
+        },
+        "right": {
+          "source_id": "secondary",
+          "name": "CNN",
+          "type": "method"
+        },
+        "evidence": []
+      }
+    ],
+    "conflicts": [
+      {
+        "id": "X001",
+        "kind": "same_acronym_different_expansion",
+        "term": "CNN",
+        "details": [
+          {
+            "source_id": "primary",
+            "type": "method",
+            "name": "convolutional neural network",
+            "evidence": {
+              "source_id": "primary",
+              "paragraph_id": "example1-p001",
+              "quote": "We evaluate the convolutional neural network (CNN) on a clinical image dataset. The ",
+              "locator": "primary#example1-p001:c0-84",
+              "locator_kind": "jats_paragraph_id",
+              "basis": "acronym_definition"
+            }
+          },
+          {
+            "source_id": "secondary",
+            "type": "method",
+            "name": "cortical neural network",
+            "evidence": {
+              "source_id": "secondary",
+              "paragraph_id": "example2-p001",
+              "quote": "The cortical neural network (CNN) is a different model family in th",
+              "locator": "secondary#example2-p001:c0-67",
+              "locator_kind": "jats_paragraph_id",
+              "basis": "acronym_definition"
+            }
+          }
+        ],
+        "resolution": "not_merged",
+        "note": "the same acronym expands to different full names; a shared acronym is not a shared object"
+      },
+      {
+        "id": "XK001",
+        "kind": "cross_paper_value_difference",
+        "metric": "accuracy",
+        "node": "N005",
+        "same_subject": false,
+        "shared_subjects": [],
+        "values_by_source": [
+          {
+            "source_id": "primary",
+            "values": [
+              "84.0%",
+              "86.2%",
+              "91.4%"
+            ],
+            "by_subject": {
+              "cnn": [
+                "91.4%"
+              ],
+              "convolutional neural network": [
+                "86.2%"
+              ],
+              "support vector machine": [
+                "84.0%"
+              ]
+            },
+            "evidence": [
+              {
+                "paragraph_id": "example1-p001",
+                "locator": "primary#example1-p001:c80-200",
+                "observed_on": "CNN",
+                "section": "abstract",
+                "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+              },
+              {
+                "paragraph_id": "example1-p001",
+                "locator": "primary#example1-p001:c80-200",
+                "observed_on": "support vector machine",
+                "section": "abstract",
+                "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+              }
+            ]
+          },
+          {
+            "source_id": "secondary",
+            "values": [
+              "74.5%",
+              "78.0%"
+            ],
+            "by_subject": {
+              "neural network": [
+                "78.0%"
+              ],
+              "recurrent neural network": [
+                "74.5%"
+              ]
+            },
+            "evidence": [
+              {
+                "paragraph_id": "example2-p001",
+                "locator": "secondary#example2-p001:c134-323",
+                "observed_on": "neural network",
+                "section": "abstract",
+                "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task."
+              },
+              {
+                "paragraph_id": "example2-p002",
+                "locator": "secondary#example2-p002:c0-97",
+                "observed_on": "recurrent neural network",
+                "section": "results",
+                "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task."
+              }
+            ]
+          }
+        ],
+        "resolution": "kept_separate",
+        "note": "the two papers report values for the same metric on different or unreported subjects; they are not comparable and are not averaged into one claim"
+      }
+    ],
+    "candidate_merges": [],
+    "candidate_relations": [
+      {
+        "subject": "N004",
+        "object": "N005",
+        "source_id": "primary",
+        "paragraph_id": "example1-p001",
+        "reason": "co_mention_only",
+        "note": "entities share a sentence but no explicit relation verb sits between them",
+        "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+      },
+      {
+        "subject": "N005",
+        "object": "N006",
+        "source_id": "primary",
+        "paragraph_id": "example1-p001",
+        "reason": "implausible_type_combination",
+        "note": "a metric cannot be the agent of 'evaluates_on'; not turned into an edge",
+        "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+      },
+      {
+        "subject": "N005",
+        "object": "N006",
+        "source_id": "primary",
+        "paragraph_id": "example1-p002",
+        "reason": "co_mention_only",
+        "note": "entities share a sentence but no explicit relation verb sits between them",
+        "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine."
+      },
+      {
+        "subject": "N003",
+        "object": "N001",
+        "source_id": "secondary",
+        "paragraph_id": "example2-p001",
+        "reason": "co_mention_only",
+        "note": "entities share a sentence but no explicit relation verb sits between them",
+        "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task."
+      },
+      {
+        "subject": "N001",
+        "object": "N002",
+        "source_id": "secondary",
+        "paragraph_id": "example2-p001",
+        "reason": "co_mention_only",
+        "note": "entities share a sentence but no explicit relation verb sits between them",
+        "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task."
+      },
+      {
+        "subject": "N002",
+        "object": "N003",
+        "source_id": "secondary",
+        "paragraph_id": "example2-p001",
+        "reason": "co_mention_only",
+        "note": "entities share a sentence but no explicit relation verb sits between them",
+        "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task."
+      },
+      {
+        "subject": "N003",
+        "object": "N005",
+        "source_id": "secondary",
+        "paragraph_id": "example2-p001",
+        "reason": "co_mention_only",
+        "note": "entities share a sentence but no explicit relation verb sits between them",
+        "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task."
+      }
+    ],
+    "dropped_edges": [],
+    "stats": {
+      "nodes": 9,
+      "edges": 10,
+      "nodes_by_type": {
+        "conclusion": 1,
+        "dataset": 1,
+        "method": 6,
+        "metric": 1
+      },
+      "edges_by_type": {
+        "concludes_about": 2,
+        "evaluates_on": 1,
+        "improves": 1,
+        "outperforms": 1,
+        "reports_value": 5
+      },
+      "shared_nodes": 1,
+      "merges": 3,
+      "conflicts": 2,
+      "candidate_merges": 0,
+      "candidate_relations": 7,
+      "observations": 5,
+      "coverage": {
+        "paragraphs": 5,
+        "paragraphs_by_source": {
+          "primary": 3,
+          "secondary": 2
+        }
+      }
+    }
+  },
+  "entities": [
+    {
+      "id": "N001",
+      "type": "method",
+      "name": "cortical neural network",
+      "aliases": [
+        "CNN"
+      ],
+      "sources": [
+        "secondary"
+      ],
+      "confidence": 0.92,
+      "confidence_reason": "mean of per-mention confidences; bases: acronym_definition, in_text_acronym_definition, lexicon",
+      "basis": [
+        "acronym_definition",
+        "in_text_acronym_definition",
+        "lexicon"
+      ],
+      "occurrences": 5,
+      "evidence": [
+        {
+          "source_id": "secondary",
+          "paragraph_id": "example2-p001",
+          "section": "abstract",
+          "quote": "The cortical neural network (CNN) is a different model family in this study: it describes cortical columns rather than image filters.",
+          "char_start": 0,
+          "char_end": 133,
+          "locator": "secondary#example2-p001:c0-133",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "acronym_definition",
+          "evidence_kind": "body"
+        },
+        {
+          "source_id": "secondary",
+          "paragraph_id": "example2-p002",
+          "section": "results",
+          "quote": "The cortical neural network (CNN) was slower but more interpretable than the recurrent neural network in our analysis.",
+          "char_start": 98,
+          "char_end": 216,
+          "locator": "secondary#example2-p002:c98-216",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "acronym_definition",
+          "evidence_kind": "body"
+        }
+      ],
+      "merged_from": [
+        {
+          "source_id": "secondary",
+          "ref": "cortical neural network"
+        }
+      ],
+      "merge_basis": [],
+      "shared_term_warning": null,
+      "conclusion_text": null
+    },
+    {
+      "id": "N002",
+      "type": "method",
+      "name": "recurrent neural network",
+      "aliases": [],
+      "sources": [
+        "secondary"
+      ],
+      "confidence": 0.85,
+      "confidence_reason": "mean of per-mention confidences; bases: lexicon",
+      "basis": [
+        "lexicon"
+      ],
+      "occurrences": 3,
+      "evidence": [
+        {
+          "source_id": "secondary",
+          "paragraph_id": "example2-p001",
+          "section": "abstract",
+          "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+          "char_start": 134,
+          "char_end": 323,
+          "locator": "secondary#example2-p001:c134-323",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        },
+        {
+          "source_id": "secondary",
+          "paragraph_id": "example2-p002",
+          "section": "results",
+          "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+          "char_start": 0,
+          "char_end": 97,
+          "locator": "secondary#example2-p002:c0-97",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        }
+      ],
+      "merged_from": [
+        {
+          "source_id": "secondary",
+          "ref": "recurrent neural network"
+        }
+      ],
+      "merge_basis": [],
+      "shared_term_warning": null,
+      "conclusion_text": null
+    },
+    {
+      "id": "N003",
+      "type": "method",
+      "name": "neural network",
+      "aliases": [],
+      "sources": [
+        "secondary"
+      ],
+      "confidence": 0.85,
+      "confidence_reason": "mean of per-mention confidences; bases: lexicon",
+      "basis": [
+        "lexicon"
+      ],
+      "occurrences": 4,
+      "evidence": [
+        {
+          "source_id": "secondary",
+          "paragraph_id": "example2-p001",
+          "section": "abstract",
+          "quote": "The cortical neural network (CNN) is a different model family in this study: it describes cortical columns rather than image filters.",
+          "char_start": 0,
+          "char_end": 133,
+          "locator": "secondary#example2-p001:c0-133",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        },
+        {
+          "source_id": "secondary",
+          "paragraph_id": "example2-p002",
+          "section": "results",
+          "quote": "The cortical neural network (CNN) was slower but more interpretable than the recurrent neural network in our analysis.",
+          "char_start": 98,
+          "char_end": 216,
+          "locator": "secondary#example2-p002:c98-216",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        }
+      ],
+      "merged_from": [
+        {
+          "source_id": "secondary",
+          "ref": "neural network"
+        }
+      ],
+      "merge_basis": [],
+      "shared_term_warning": null,
+      "conclusion_text": null
+    },
+    {
+      "id": "N004",
+      "type": "method",
+      "name": "convolutional neural network",
+      "aliases": [
+        "CNN"
+      ],
+      "sources": [
+        "primary"
+      ],
+      "confidence": 0.92,
+      "confidence_reason": "mean of per-mention confidences; bases: acronym_definition, in_text_acronym_definition, lexicon",
+      "basis": [
+        "acronym_definition",
+        "in_text_acronym_definition",
+        "lexicon"
+      ],
+      "occurrences": 9,
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p001",
+          "section": "abstract",
+          "quote": "We evaluate the convolutional neural network (CNN) on a clinical image dataset.",
+          "char_start": 0,
+          "char_end": 79,
+          "locator": "primary#example1-p001:c0-79",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "acronym_definition",
+          "evidence_kind": "body"
+        },
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p002",
+          "section": "results",
+          "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+          "char_start": 0,
+          "char_end": 130,
+          "locator": "primary#example1-p002:c0-130",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "acronym_definition",
+          "evidence_kind": "body"
+        }
+      ],
+      "merged_from": [
+        {
+          "source_id": "primary",
+          "ref": "convolutional neural network"
+        }
+      ],
+      "merge_basis": [],
+      "shared_term_warning": null,
+      "conclusion_text": null
+    },
+    {
+      "id": "N005",
+      "type": "metric",
+      "name": "accuracy",
+      "aliases": [],
+      "sources": [
+        "primary",
+        "secondary"
+      ],
+      "confidence": 0.85,
+      "confidence_reason": "mean of per-mention confidences; bases: lexicon",
+      "basis": [
+        "lexicon"
+      ],
+      "occurrences": 6,
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p001",
+          "section": "abstract",
+          "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+          "char_start": 80,
+          "char_end": 200,
+          "locator": "primary#example1-p001:c80-200",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        },
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p002",
+          "section": "results",
+          "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+          "char_start": 0,
+          "char_end": 130,
+          "locator": "primary#example1-p002:c0-130",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        },
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p003",
+          "section": "methods",
+          "quote": "Data augmentation included random horizontal flips and colour jitter, and we report the mean accuracy over five folds.",
+          "char_start": 73,
+          "char_end": 191,
+          "locator": "primary#example1-p003:c73-191",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        },
+        {
+          "source_id": "secondary",
+          "paragraph_id": "example2-p001",
+          "section": "abstract",
+          "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+          "char_start": 134,
+          "char_end": 323,
+          "locator": "secondary#example2-p001:c134-323",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        },
+        {
+          "source_id": "secondary",
+          "paragraph_id": "example2-p002",
+          "section": "results",
+          "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+          "char_start": 0,
+          "char_end": 97,
+          "locator": "secondary#example2-p002:c0-97",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        }
+      ],
+      "merged_from": [
+        {
+          "source_id": "primary",
+          "ref": "accuracy"
+        },
+        {
+          "source_id": "secondary",
+          "ref": "accuracy"
+        }
+      ],
+      "merge_basis": [
+        {
+          "basis": "identical_surface_form",
+          "note": "same normalised name 'accuracy' and same type 'metric' in both papers",
+          "sources": [
+            "primary",
+            "secondary"
+          ],
+          "evidence": [
+            {
+              "source_id": "primary",
+              "paragraph_id": "example1-p001",
+              "quote": "ical image dataset. The CNN achieved an accuracy of 91.4% on the held-out test set, whil",
+              "locator": "primary#example1-p001:c60-148",
+              "locator_kind": "jats_paragraph_id",
+              "basis": "lexicon"
+            },
+            {
+              "source_id": "secondary",
+              "paragraph_id": "example2-p001",
+              "quote": "the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+              "locator": "secondary#example2-p001:c239-323",
+              "locator_kind": "jats_paragraph_id",
+              "basis": "lexicon"
+            }
+          ],
+          "left": {
+            "source_id": "primary",
+            "name": "accuracy",
+            "type": "metric",
+            "node": "accuracy"
+          },
+          "right": {
+            "source_id": "secondary",
+            "name": "accuracy",
+            "type": "metric",
+            "node": "accuracy"
+          }
+        }
+      ],
+      "shared_term_warning": null,
+      "conclusion_text": null
+    },
+    {
+      "id": "N006",
+      "type": "method",
+      "name": "support vector machine",
+      "aliases": [],
+      "sources": [
+        "primary"
+      ],
+      "confidence": 0.85,
+      "confidence_reason": "mean of per-mention confidences; bases: lexicon",
+      "basis": [
+        "lexicon"
+      ],
+      "occurrences": 3,
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p001",
+          "section": "abstract",
+          "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+          "char_start": 80,
+          "char_end": 200,
+          "locator": "primary#example1-p001:c80-200",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        },
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p002",
+          "section": "results",
+          "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+          "char_start": 0,
+          "char_end": 130,
+          "locator": "primary#example1-p002:c0-130",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        }
+      ],
+      "merged_from": [
+        {
+          "source_id": "primary",
+          "ref": "support vector machine"
+        }
+      ],
+      "merge_basis": [],
+      "shared_term_warning": null,
+      "conclusion_text": null
+    },
+    {
+      "id": "N007",
+      "type": "conclusion",
+      "name": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+      "aliases": [],
+      "sources": [
+        "primary"
+      ],
+      "confidence": 0.75,
+      "confidence_reason": "mean of per-mention confidences; bases: conclusion_statement",
+      "basis": [
+        "conclusion_statement"
+      ],
+      "occurrences": 1,
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p002",
+          "section": "results",
+          "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+          "char_start": 131,
+          "char_end": 230,
+          "locator": "primary#example1-p002:c131-230",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "conclusion_statement",
+          "evidence_kind": "body"
+        }
+      ],
+      "merged_from": [
+        {
+          "source_id": "primary",
+          "ref": "conclusion ablation shows that removing the convolutional neural network layers reduced accuracy to 8"
+        }
+      ],
+      "merge_basis": [],
+      "shared_term_warning": null,
+      "conclusion_text": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%."
+    },
+    {
+      "id": "N008",
+      "type": "dataset",
+      "name": "ImageNet",
+      "aliases": [],
+      "sources": [
+        "primary"
+      ],
+      "confidence": 0.85,
+      "confidence_reason": "mean of per-mention confidences; bases: lexicon",
+      "basis": [
+        "lexicon"
+      ],
+      "occurrences": 1,
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p003",
+          "section": "methods",
+          "quote": "Training used the Adam optimiser for 200 epochs on the ImageNet dataset.",
+          "char_start": 0,
+          "char_end": 72,
+          "locator": "primary#example1-p003:c0-72",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        }
+      ],
+      "merged_from": [
+        {
+          "source_id": "primary",
+          "ref": "imagenet"
+        }
+      ],
+      "merge_basis": [],
+      "shared_term_warning": null,
+      "conclusion_text": null
+    },
+    {
+      "id": "N009",
+      "type": "method",
+      "name": "Data augmentation",
+      "aliases": [],
+      "sources": [
+        "primary"
+      ],
+      "confidence": 0.85,
+      "confidence_reason": "mean of per-mention confidences; bases: lexicon",
+      "basis": [
+        "lexicon"
+      ],
+      "occurrences": 1,
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p003",
+          "section": "methods",
+          "quote": "Data augmentation included random horizontal flips and colour jitter, and we report the mean accuracy over five folds.",
+          "char_start": 73,
+          "char_end": 191,
+          "locator": "primary#example1-p003:c73-191",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "lexicon",
+          "evidence_kind": "body"
+        }
+      ],
+      "merged_from": [
+        {
+          "source_id": "primary",
+          "ref": "data augmentation"
+        }
+      ],
+      "merge_basis": [],
+      "shared_term_warning": null,
+      "conclusion_text": null
+    }
+  ],
+  "relations": [
+    {
+      "type": "evaluates_on",
+      "direction": "subject_to_object",
+      "direction_rule": "active: first entity precedes the verb",
+      "polarity": "positive",
+      "stance": "author_claim",
+      "evidence_strength": "direct",
+      "conditions": [
+        {
+          "text": "the cortical decoding task",
+          "locator": "secondary#example2-p002:c70-96"
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "secondary",
+          "paragraph_id": "example2-p002",
+          "section": "results",
+          "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+          "char_start": 0,
+          "char_end": 97,
+          "locator": "secondary#example2-p002:c0-97",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "direct",
+          "evidence_kind": "body"
+        }
+      ],
+      "confidence": 0.82,
+      "subject": "N002",
+      "object": "N005",
+      "sources": [
+        "secondary"
+      ],
+      "id": "E001",
+      "subject_name": "recurrent neural network",
+      "object_name": "accuracy"
+    },
+    {
+      "type": "improves",
+      "direction": "subject_to_object",
+      "direction_rule": "active: first entity precedes the verb",
+      "polarity": "positive",
+      "stance": "author_claim",
+      "evidence_strength": "direct",
+      "conditions": [],
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p002",
+          "section": "results",
+          "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+          "char_start": 0,
+          "char_end": 130,
+          "locator": "primary#example1-p002:c0-130",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "direct",
+          "evidence_kind": "body"
+        },
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p002",
+          "section": "results",
+          "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+          "char_start": 131,
+          "char_end": 230,
+          "locator": "primary#example1-p002:c131-230",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "direct",
+          "evidence_kind": "body"
+        }
+      ],
+      "confidence": 0.82,
+      "subject": "N004",
+      "object": "N005",
+      "sources": [
+        "primary"
+      ],
+      "id": "E002",
+      "subject_name": "convolutional neural network",
+      "object_name": "accuracy"
+    },
+    {
+      "type": "outperforms",
+      "direction": "subject_to_object",
+      "direction_rule": "active: first entity precedes the verb",
+      "polarity": "positive",
+      "stance": "author_claim",
+      "evidence_strength": "direct",
+      "conditions": [
+        {
+          "text": "our experiments",
+          "locator": "primary#example1-p001:c291-306"
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p001",
+          "section": "abstract",
+          "quote": "We use the CNN because it handles local texture better than the support vector machine in our experiments.",
+          "char_start": 201,
+          "char_end": 307,
+          "locator": "primary#example1-p001:c201-307",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "direct",
+          "evidence_kind": "body"
+        }
+      ],
+      "confidence": 0.82,
+      "subject": "N004",
+      "object": "N006",
+      "sources": [
+        "primary"
+      ],
+      "id": "E003",
+      "subject_name": "convolutional neural network",
+      "object_name": "support vector machine"
+    },
+    {
+      "type": "concludes_about",
+      "direction": "subject_to_object",
+      "direction_rule": "the conclusion sentence contains the object",
+      "polarity": "positive",
+      "stance": "author_claim",
+      "evidence_strength": "direct",
+      "conditions": [],
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p002",
+          "section": "results",
+          "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+          "char_start": 131,
+          "char_end": 230,
+          "locator": "primary#example1-p002:c131-230",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "direct",
+          "evidence_kind": "body"
+        }
+      ],
+      "confidence": 0.7,
+      "subject": "N007",
+      "object": "N004",
+      "sources": [
+        "primary"
+      ],
+      "id": "E004",
+      "subject_name": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+      "object_name": "convolutional neural network"
+    },
+    {
+      "type": "concludes_about",
+      "direction": "subject_to_object",
+      "direction_rule": "the conclusion sentence contains the object",
+      "polarity": "positive",
+      "stance": "author_claim",
+      "evidence_strength": "direct",
+      "conditions": [],
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p002",
+          "section": "results",
+          "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+          "char_start": 131,
+          "char_end": 230,
+          "locator": "primary#example1-p002:c131-230",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "direct",
+          "evidence_kind": "body"
+        }
+      ],
+      "confidence": 0.7,
+      "subject": "N007",
+      "object": "N005",
+      "sources": [
+        "primary"
+      ],
+      "id": "E005",
+      "subject_name": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+      "object_name": "accuracy"
+    },
+    {
+      "id": "E006",
+      "type": "reports_value",
+      "subject": "N004",
+      "object": "N005",
+      "subject_name": "convolutional neural network",
+      "object_name": "accuracy",
+      "direction": "subject_to_object",
+      "direction_rule": "the measured object precedes the metric value in the sentence",
+      "polarity": "positive",
+      "stance": "author_claim",
+      "evidence_strength": "direct",
+      "value": "91.4%",
+      "unit": "%",
+      "conditions": [
+        {
+          "text": "abstract paragraph example1-p001",
+          "locator": "primary#example1-p001:c80-200"
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p001",
+          "section": "abstract",
+          "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+          "locator": "primary#example1-p001:c80-200",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "direct",
+          "evidence_kind": "body"
+        }
+      ],
+      "confidence": 0.8,
+      "sources": [
+        "primary"
+      ]
+    },
+    {
+      "id": "E007",
+      "type": "reports_value",
+      "subject": "N006",
+      "object": "N005",
+      "subject_name": "support vector machine",
+      "object_name": "accuracy",
+      "direction": "subject_to_object",
+      "direction_rule": "the measured object precedes the metric value in the sentence",
+      "polarity": "positive",
+      "stance": "author_claim",
+      "evidence_strength": "direct",
+      "value": "84.0%",
+      "unit": "%",
+      "conditions": [
+        {
+          "text": "abstract paragraph example1-p001",
+          "locator": "primary#example1-p001:c80-200"
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p001",
+          "section": "abstract",
+          "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+          "locator": "primary#example1-p001:c80-200",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "direct",
+          "evidence_kind": "body"
+        }
+      ],
+      "confidence": 0.8,
+      "sources": [
+        "primary"
+      ]
+    },
+    {
+      "id": "E008",
+      "type": "reports_value",
+      "subject": "N004",
+      "object": "N005",
+      "subject_name": "convolutional neural network",
+      "object_name": "accuracy",
+      "direction": "subject_to_object",
+      "direction_rule": "the measured object precedes the metric value in the sentence",
+      "polarity": "positive",
+      "stance": "author_claim",
+      "evidence_strength": "direct",
+      "value": "86.2%",
+      "unit": "%",
+      "conditions": [
+        {
+          "text": "results paragraph example1-p002",
+          "locator": "primary#example1-p002:c131-230"
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p002",
+          "section": "results",
+          "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+          "locator": "primary#example1-p002:c131-230",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "direct",
+          "evidence_kind": "body"
+        }
+      ],
+      "confidence": 0.8,
+      "sources": [
+        "primary"
+      ]
+    },
+    {
+      "id": "E009",
+      "type": "reports_value",
+      "subject": "N003",
+      "object": "N005",
+      "subject_name": "neural network",
+      "object_name": "accuracy",
+      "direction": "subject_to_object",
+      "direction_rule": "the measured object precedes the metric value in the sentence",
+      "polarity": "positive",
+      "stance": "author_claim",
+      "evidence_strength": "direct",
+      "value": "78.0%",
+      "unit": "%",
+      "conditions": [
+        {
+          "text": "abstract paragraph example2-p001",
+          "locator": "secondary#example2-p001:c134-323"
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "secondary",
+          "paragraph_id": "example2-p001",
+          "section": "abstract",
+          "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+          "locator": "secondary#example2-p001:c134-323",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "direct",
+          "evidence_kind": "body"
+        }
+      ],
+      "confidence": 0.8,
+      "sources": [
+        "secondary"
+      ]
+    },
+    {
+      "id": "E010",
+      "type": "reports_value",
+      "subject": "N002",
+      "object": "N005",
+      "subject_name": "recurrent neural network",
+      "object_name": "accuracy",
+      "direction": "subject_to_object",
+      "direction_rule": "the measured object precedes the metric value in the sentence",
+      "polarity": "positive",
+      "stance": "author_claim",
+      "evidence_strength": "direct",
+      "value": "74.5%",
+      "unit": "%",
+      "conditions": [
+        {
+          "text": "results paragraph example2-p002",
+          "locator": "secondary#example2-p002:c0-97"
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "secondary",
+          "paragraph_id": "example2-p002",
+          "section": "results",
+          "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+          "locator": "secondary#example2-p002:c0-97",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "direct",
+          "evidence_kind": "body"
+        }
+      ],
+      "confidence": 0.8,
+      "sources": [
+        "secondary"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "node": "N001",
+      "source_id": "secondary",
+      "paragraph_id": "example2-p001",
+      "section": "abstract",
+      "quote": "The cortical neural network (CNN) is a different model family in this study: it describes cortical columns rather than image filters.",
+      "char_start": 0,
+      "char_end": 133,
+      "locator": "secondary#example2-p001:c0-133",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "acronym_definition",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N001",
+      "source_id": "secondary",
+      "paragraph_id": "example2-p002",
+      "section": "results",
+      "quote": "The cortical neural network (CNN) was slower but more interpretable than the recurrent neural network in our analysis.",
+      "char_start": 98,
+      "char_end": 216,
+      "locator": "secondary#example2-p002:c98-216",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "acronym_definition",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N002",
+      "source_id": "secondary",
+      "paragraph_id": "example2-p001",
+      "section": "abstract",
+      "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+      "char_start": 134,
+      "char_end": 323,
+      "locator": "secondary#example2-p001:c134-323",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N002",
+      "source_id": "secondary",
+      "paragraph_id": "example2-p002",
+      "section": "results",
+      "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+      "char_start": 0,
+      "char_end": 97,
+      "locator": "secondary#example2-p002:c0-97",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N003",
+      "source_id": "secondary",
+      "paragraph_id": "example2-p001",
+      "section": "abstract",
+      "quote": "The cortical neural network (CNN) is a different model family in this study: it describes cortical columns rather than image filters.",
+      "char_start": 0,
+      "char_end": 133,
+      "locator": "secondary#example2-p001:c0-133",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N003",
+      "source_id": "secondary",
+      "paragraph_id": "example2-p002",
+      "section": "results",
+      "quote": "The cortical neural network (CNN) was slower but more interpretable than the recurrent neural network in our analysis.",
+      "char_start": 98,
+      "char_end": 216,
+      "locator": "secondary#example2-p002:c98-216",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N004",
+      "source_id": "primary",
+      "paragraph_id": "example1-p001",
+      "section": "abstract",
+      "quote": "We evaluate the convolutional neural network (CNN) on a clinical image dataset.",
+      "char_start": 0,
+      "char_end": 79,
+      "locator": "primary#example1-p001:c0-79",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "acronym_definition",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N004",
+      "source_id": "primary",
+      "paragraph_id": "example1-p002",
+      "section": "results",
+      "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+      "char_start": 0,
+      "char_end": 130,
+      "locator": "primary#example1-p002:c0-130",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "acronym_definition",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N005",
+      "source_id": "primary",
+      "paragraph_id": "example1-p001",
+      "section": "abstract",
+      "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+      "char_start": 80,
+      "char_end": 200,
+      "locator": "primary#example1-p001:c80-200",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N005",
+      "source_id": "primary",
+      "paragraph_id": "example1-p002",
+      "section": "results",
+      "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+      "char_start": 0,
+      "char_end": 130,
+      "locator": "primary#example1-p002:c0-130",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N005",
+      "source_id": "primary",
+      "paragraph_id": "example1-p003",
+      "section": "methods",
+      "quote": "Data augmentation included random horizontal flips and colour jitter, and we report the mean accuracy over five folds.",
+      "char_start": 73,
+      "char_end": 191,
+      "locator": "primary#example1-p003:c73-191",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N005",
+      "source_id": "secondary",
+      "paragraph_id": "example2-p001",
+      "section": "abstract",
+      "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+      "char_start": 134,
+      "char_end": 323,
+      "locator": "secondary#example2-p001:c134-323",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N005",
+      "source_id": "secondary",
+      "paragraph_id": "example2-p002",
+      "section": "results",
+      "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+      "char_start": 0,
+      "char_end": 97,
+      "locator": "secondary#example2-p002:c0-97",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N006",
+      "source_id": "primary",
+      "paragraph_id": "example1-p001",
+      "section": "abstract",
+      "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+      "char_start": 80,
+      "char_end": 200,
+      "locator": "primary#example1-p001:c80-200",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N006",
+      "source_id": "primary",
+      "paragraph_id": "example1-p002",
+      "section": "results",
+      "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+      "char_start": 0,
+      "char_end": 130,
+      "locator": "primary#example1-p002:c0-130",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N007",
+      "source_id": "primary",
+      "paragraph_id": "example1-p002",
+      "section": "results",
+      "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+      "char_start": 131,
+      "char_end": 230,
+      "locator": "primary#example1-p002:c131-230",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "conclusion_statement",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N008",
+      "source_id": "primary",
+      "paragraph_id": "example1-p003",
+      "section": "methods",
+      "quote": "Training used the Adam optimiser for 200 epochs on the ImageNet dataset.",
+      "char_start": 0,
+      "char_end": 72,
+      "locator": "primary#example1-p003:c0-72",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "node": "N009",
+      "source_id": "primary",
+      "paragraph_id": "example1-p003",
+      "section": "methods",
+      "quote": "Data augmentation included random horizontal flips and colour jitter, and we report the mean accuracy over five folds.",
+      "char_start": 73,
+      "char_end": 191,
+      "locator": "primary#example1-p003:c73-191",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "lexicon",
+      "evidence_kind": "body"
+    },
+    {
+      "edge": "E001",
+      "source_id": "secondary",
+      "paragraph_id": "example2-p002",
+      "section": "results",
+      "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+      "char_start": 0,
+      "char_end": 97,
+      "locator": "secondary#example2-p002:c0-97",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "direct",
+      "evidence_kind": "body"
+    },
+    {
+      "edge": "E002",
+      "source_id": "primary",
+      "paragraph_id": "example1-p002",
+      "section": "results",
+      "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+      "char_start": 0,
+      "char_end": 130,
+      "locator": "primary#example1-p002:c0-130",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "direct",
+      "evidence_kind": "body"
+    },
+    {
+      "edge": "E002",
+      "source_id": "primary",
+      "paragraph_id": "example1-p002",
+      "section": "results",
+      "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+      "char_start": 131,
+      "char_end": 230,
+      "locator": "primary#example1-p002:c131-230",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "direct",
+      "evidence_kind": "body"
+    },
+    {
+      "edge": "E003",
+      "source_id": "primary",
+      "paragraph_id": "example1-p001",
+      "section": "abstract",
+      "quote": "We use the CNN because it handles local texture better than the support vector machine in our experiments.",
+      "char_start": 201,
+      "char_end": 307,
+      "locator": "primary#example1-p001:c201-307",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "direct",
+      "evidence_kind": "body"
+    },
+    {
+      "edge": "E004",
+      "source_id": "primary",
+      "paragraph_id": "example1-p002",
+      "section": "results",
+      "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+      "char_start": 131,
+      "char_end": 230,
+      "locator": "primary#example1-p002:c131-230",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "direct",
+      "evidence_kind": "body"
+    },
+    {
+      "edge": "E005",
+      "source_id": "primary",
+      "paragraph_id": "example1-p002",
+      "section": "results",
+      "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+      "char_start": 131,
+      "char_end": 230,
+      "locator": "primary#example1-p002:c131-230",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "direct",
+      "evidence_kind": "body"
+    },
+    {
+      "edge": "E006",
+      "source_id": "primary",
+      "paragraph_id": "example1-p001",
+      "section": "abstract",
+      "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+      "locator": "primary#example1-p001:c80-200",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "direct",
+      "evidence_kind": "body"
+    },
+    {
+      "edge": "E007",
+      "source_id": "primary",
+      "paragraph_id": "example1-p001",
+      "section": "abstract",
+      "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%.",
+      "locator": "primary#example1-p001:c80-200",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "direct",
+      "evidence_kind": "body"
+    },
+    {
+      "edge": "E008",
+      "source_id": "primary",
+      "paragraph_id": "example1-p002",
+      "section": "results",
+      "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+      "locator": "primary#example1-p002:c131-230",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "direct",
+      "evidence_kind": "body"
+    },
+    {
+      "edge": "E009",
+      "source_id": "secondary",
+      "paragraph_id": "example2-p001",
+      "section": "abstract",
+      "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+      "locator": "secondary#example2-p001:c134-323",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "direct",
+      "evidence_kind": "body"
+    },
+    {
+      "edge": "E010",
+      "source_id": "secondary",
+      "paragraph_id": "example2-p002",
+      "section": "results",
+      "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task.",
+      "locator": "secondary#example2-p002:c0-97",
+      "locator_kind": "jats_paragraph_id",
+      "strength": "direct",
+      "evidence_kind": "body"
+    }
+  ],
+  "queries": [
+    {
+      "id": "Q1",
+      "question": "Which objects appear in both papers, and on what basis were they merged?",
+      "question_zh": "两篇论文共同出现了哪些对象，合并依据是什么？",
+      "source": "builtin",
+      "executed": true,
+      "method": "scan merged nodes whose sources list contains both papers",
+      "status": "answered",
+      "answer": "accuracy (metric; identical_surface_form)",
+      "rows": [
+        {
+          "node": "N005",
+          "name": "accuracy",
+          "type": "metric",
+          "merge_basis": [
+            "identical_surface_form"
+          ],
+          "evidence": [
+            {
+              "source_id": "primary",
+              "paragraph_id": "example1-p001",
+              "locator": "primary#example1-p001:c80-200",
+              "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+            },
+            {
+              "source_id": "primary",
+              "paragraph_id": "example1-p002",
+              "locator": "primary#example1-p002:c0-130",
+              "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine."
+            },
+            {
+              "source_id": "primary",
+              "paragraph_id": "example1-p003",
+              "locator": "primary#example1-p003:c73-191",
+              "quote": "Data augmentation included random horizontal flips and colour jitter, and we report the mean accuracy over five folds."
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "node": "N005",
+          "source_id": "primary",
+          "paragraph_id": "example1-p001",
+          "locator": "primary#example1-p001:c80-200",
+          "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+        },
+        {
+          "node": "N005",
+          "source_id": "primary",
+          "paragraph_id": "example1-p002",
+          "locator": "primary#example1-p002:c0-130",
+          "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine."
+        },
+        {
+          "node": "N005",
+          "source_id": "primary",
+          "paragraph_id": "example1-p003",
+          "locator": "primary#example1-p003:c73-191",
+          "quote": "Data augmentation included random horizontal flips and colour jitter, and we report the mean accuracy over five folds."
+        }
+      ],
+      "subgraph": {
+        "nodes": [
+          "N005"
+        ]
+      },
+      "limitations": [],
+      "undetermined": []
+    },
+    {
+      "id": "Q2",
+      "question": "What value does each paper report for a metric, and do the papers agree?",
+      "question_zh": "每个指标在两篇论文中分别报了什么值，是否一致？",
+      "source": "builtin",
+      "executed": true,
+      "method": "metric node x numeric observation, grouped by source_id and paragraph_id",
+      "status": "answered",
+      "answer": "accuracy: primary=91.4% on CNN,86.2% on convolutional neural network,84.0% on support vector machine, secondary=78.0% on neural network,74.5% on recurrent neural network",
+      "rows": [
+        {
+          "node": "N005",
+          "metric": "accuracy",
+          "values_by_source": [
+            {
+              "source_id": "primary",
+              "values": [
+                "91.4% on CNN",
+                "86.2% on convolutional neural network",
+                "84.0% on support vector machine"
+              ],
+              "evidence": [
+                {
+                  "paragraph_id": "example1-p001",
+                  "locator": "primary#example1-p001:c80-200",
+                  "observed_on": "CNN",
+                  "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+                },
+                {
+                  "paragraph_id": "example1-p001",
+                  "locator": "primary#example1-p001:c80-200",
+                  "observed_on": "support vector machine",
+                  "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+                }
+              ]
+            },
+            {
+              "source_id": "secondary",
+              "values": [
+                "78.0% on neural network",
+                "74.5% on recurrent neural network"
+              ],
+              "evidence": [
+                {
+                  "paragraph_id": "example2-p001",
+                  "locator": "secondary#example2-p001:c134-323",
+                  "observed_on": "neural network",
+                  "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task."
+                },
+                {
+                  "paragraph_id": "example2-p002",
+                  "locator": "secondary#example2-p002:c0-97",
+                  "observed_on": "recurrent neural network",
+                  "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task."
+                }
+              ]
+            }
+          ],
+          "agreement": "kept_separate",
+          "note": "values differ across (or within) papers, or were measured on different subjects; kept per source and per subject, never averaged into one conclusion"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "accuracy",
+          "source_id": "primary",
+          "paragraph_id": "example1-p001",
+          "locator": "primary#example1-p001:c80-200",
+          "observed_on": "CNN",
+          "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+        },
+        {
+          "metric": "accuracy",
+          "source_id": "secondary",
+          "paragraph_id": "example2-p001",
+          "locator": "secondary#example2-p001:c134-323",
+          "observed_on": "neural network",
+          "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task."
+        },
+        {
+          "metric": "accuracy",
+          "source_id": "secondary",
+          "paragraph_id": "example2-p002",
+          "locator": "secondary#example2-p002:c0-97",
+          "observed_on": "recurrent neural network",
+          "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task."
+        }
+      ],
+      "subgraph": {
+        "nodes": [
+          "N005"
+        ]
+      },
+      "limitations": [],
+      "undetermined": []
+    },
+    {
+      "id": "Q3",
+      "question": "How is the most-mentioned method connected to the most-mentioned dataset/metric?",
+      "question_zh": "最常出现的方法与最常出现的数据集/指标之间是怎样连接的？",
+      "source": "builtin",
+      "executed": true,
+      "method": "BFS shortest path up to 3 hops over explicit edges, top-3 method x top-3 anchor pairs",
+      "status": "answered",
+      "answer": "convolutional neural network reaches accuracy in 1 hop(s) via improves",
+      "rows": [
+        {
+          "subject": "N004",
+          "object": "N005",
+          "subject_name": "convolutional neural network",
+          "object_name": "accuracy",
+          "path_nodes": [
+            "N004",
+            "N005"
+          ],
+          "edges": [
+            {
+              "id": "E002",
+              "type": "improves",
+              "subject": "N004",
+              "object": "N005",
+              "stance": "author_claim",
+              "evidence_strength": "direct",
+              "conditions": [],
+              "evidence": [
+                {
+                  "source_id": "primary",
+                  "paragraph_id": "example1-p002",
+                  "section": "results",
+                  "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+                  "char_start": 0,
+                  "char_end": 130,
+                  "locator": "primary#example1-p002:c0-130",
+                  "locator_kind": "jats_paragraph_id",
+                  "strength": "direct",
+                  "evidence_kind": "body"
+                },
+                {
+                  "source_id": "primary",
+                  "paragraph_id": "example1-p002",
+                  "section": "results",
+                  "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%.",
+                  "char_start": 131,
+                  "char_end": 230,
+                  "locator": "primary#example1-p002:c131-230",
+                  "locator_kind": "jats_paragraph_id",
+                  "strength": "direct",
+                  "evidence_kind": "body"
+                }
+              ]
+            }
+          ],
+          "hops": 1
+        }
+      ],
+      "evidence": [
+        {
+          "edge": "E002",
+          "source_id": "primary",
+          "paragraph_id": "example1-p002",
+          "section": "results",
+          "quote": "In the results, the convolutional neural network (CNN) improved accuracy by 7.4 percentage points over the support vector machine.",
+          "char_start": 0,
+          "char_end": 130,
+          "locator": "primary#example1-p002:c0-130",
+          "locator_kind": "jats_paragraph_id",
+          "strength": "direct",
+          "evidence_kind": "body"
+        }
+      ],
+      "subgraph": {
+        "nodes": [
+          "N004",
+          "N005"
+        ],
+        "edges": [
+          "E002"
+        ]
+      },
+      "limitations": [],
+      "undetermined": []
+    },
+    {
+      "id": "Q4",
+      "question": "What does the built graph contain, per paper and per type?",
+      "question_zh": "构建出的图谱包含什么（按论文、按类型）？",
+      "source": "builtin",
+      "executed": true,
+      "method": "count over nodes, edges, evidence records",
+      "status": "answered",
+      "answer": "9 nodes, 10 edges, 1 shared by both papers",
+      "rows": [
+        {
+          "nodes": 9,
+          "edges": 10,
+          "nodes_by_type": {
+            "conclusion": 1,
+            "dataset": 1,
+            "method": 6,
+            "metric": 1
+          },
+          "edges_by_type": {
+            "concludes_about": 2,
+            "evaluates_on": 1,
+            "improves": 1,
+            "outperforms": 1,
+            "reports_value": 5
+          },
+          "nodes_in_both_papers": 1,
+          "evidence_records": 29,
+          "conflicts": 2,
+          "candidate_merges": 0,
+          "co_mention_candidates": 0
+        }
+      ],
+      "subgraph": {
+        "nodes": [],
+        "edges": []
+      },
+      "limitations": [],
+      "undetermined": []
+    },
+    {
+      "id": "QC1",
+      "question": "How are the convolutional neural network and the support vector machine connected in these papers?",
+      "source": "case",
+      "executed": true,
+      "matched_nodes": [
+        "N004",
+        "N006",
+        "N003",
+        "N002",
+        "N001",
+        "N007"
+      ],
+      "method": "shortest path over explicit edges",
+      "status": "answered",
+      "answer": "1 hop(s)",
+      "rows": [
+        {
+          "edges": [
+            {
+              "type": "outperforms",
+              "direction": "subject_to_object",
+              "direction_rule": "active: first entity precedes the verb",
+              "polarity": "positive",
+              "stance": "author_claim",
+              "evidence_strength": "direct",
+              "conditions": [
+                {
+                  "text": "our experiments",
+                  "locator": "primary#example1-p001:c291-306"
+                }
+              ],
+              "evidence": [
+                {
+                  "source_id": "primary",
+                  "paragraph_id": "example1-p001",
+                  "section": "abstract",
+                  "quote": "We use the CNN because it handles local texture better than the support vector machine in our experiments.",
+                  "char_start": 201,
+                  "char_end": 307,
+                  "locator": "primary#example1-p001:c201-307",
+                  "locator_kind": "jats_paragraph_id",
+                  "strength": "direct",
+                  "evidence_kind": "body"
+                }
+              ],
+              "confidence": 0.82,
+              "subject": "N004",
+              "object": "N006",
+              "sources": [
+                "primary"
+              ],
+              "id": "E003",
+              "subject_name": "convolutional neural network",
+              "object_name": "support vector machine"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        [
+          {
+            "source_id": "primary",
+            "paragraph_id": "example1-p001",
+            "section": "abstract",
+            "quote": "We use the CNN because it handles local texture better than the support vector machine in our experiments.",
+            "char_start": 201,
+            "char_end": 307,
+            "locator": "primary#example1-p001:c201-307",
+            "locator_kind": "jats_paragraph_id",
+            "strength": "direct",
+            "evidence_kind": "body"
+          }
+        ]
+      ],
+      "subgraph": {
+        "nodes": [
+          "N001",
+          "N002",
+          "N003",
+          "N004",
+          "N006",
+          "N007"
+        ]
+      },
+      "limitations": [],
+      "undetermined": []
+    },
+    {
+      "id": "QC2",
+      "question": "What accuracy values does each paper report?",
+      "source": "case",
+      "executed": true,
+      "matched_nodes": [
+        "N005",
+        "N007"
+      ],
+      "method": "metric observations for matched metric nodes",
+      "status": "answered",
+      "answer": "4 value(s) found",
+      "rows": [
+        {
+          "metric": "accuracy",
+          "value": "91.4%",
+          "source_id": "primary",
+          "paragraph_id": "example1-p001",
+          "locator": "primary#example1-p001:c80-200",
+          "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+        },
+        {
+          "metric": "accuracy",
+          "value": "84.0%",
+          "source_id": "primary",
+          "paragraph_id": "example1-p001",
+          "locator": "primary#example1-p001:c80-200",
+          "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+        },
+        {
+          "metric": "accuracy",
+          "value": "86.2%",
+          "source_id": "primary",
+          "paragraph_id": "example1-p002",
+          "locator": "primary#example1-p002:c131-230",
+          "quote": "Our ablation shows that removing the convolutional neural network layers reduced accuracy to 86.2%."
+        },
+        {
+          "metric": "accuracy",
+          "value": "78.0%",
+          "source_id": "secondary",
+          "paragraph_id": "example2-p001",
+          "locator": "secondary#example2-p001:c134-323",
+          "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task."
+        }
+      ],
+      "evidence": [],
+      "subgraph": {
+        "nodes": [
+          "N005",
+          "N007"
+        ]
+      },
+      "limitations": [],
+      "undetermined": []
+    }
+  ],
+  "merge_decisions": [
+    {
+      "id": "M001",
+      "basis": "identical_surface_form",
+      "note": "same normalised name 'accuracy' and same type 'metric' in both papers",
+      "sources": [
+        "primary",
+        "secondary"
+      ],
+      "evidence": [
+        {
+          "source_id": "primary",
+          "paragraph_id": "example1-p001",
+          "quote": "ical image dataset. The CNN achieved an accuracy of 91.4% on the held-out test set, whil",
+          "locator": "primary#example1-p001:c60-148",
+          "locator_kind": "jats_paragraph_id",
+          "basis": "lexicon"
+        },
+        {
+          "source_id": "secondary",
+          "paragraph_id": "example2-p001",
+          "quote": "the cortical neural network achieved an accuracy of 78.0% on the same decoding task.",
+          "locator": "secondary#example2-p001:c239-323",
+          "locator_kind": "jats_paragraph_id",
+          "basis": "lexicon"
+        }
+      ],
+      "left": {
+        "source_id": "primary",
+        "name": "accuracy",
+        "type": "metric",
+        "node": "accuracy"
+      },
+      "right": {
+        "source_id": "secondary",
+        "name": "accuracy",
+        "type": "metric",
+        "node": "accuracy"
+      }
+    },
+    {
+      "id": "M002",
+      "basis": "in_text_acronym_definition",
+      "note": "'CNN' is defined as 'convolutional neural network' in primary; the acronym and the expansion are one object inside that paper",
+      "sources": [
+        "primary"
+      ],
+      "left": {
+        "source_id": "primary",
+        "name": "convolutional neural network",
+        "type": "method"
+      },
+      "right": {
+        "source_id": "primary",
+        "name": "CNN",
+        "type": "method"
+      },
+      "evidence": []
+    },
+    {
+      "id": "M003",
+      "basis": "in_text_acronym_definition",
+      "note": "'CNN' is defined as 'cortical neural network' in secondary; the acronym and the expansion are one object inside that paper",
+      "sources": [
+        "secondary"
+      ],
+      "left": {
+        "source_id": "secondary",
+        "name": "cortical neural network",
+        "type": "method"
+      },
+      "right": {
+        "source_id": "secondary",
+        "name": "CNN",
+        "type": "method"
+      },
+      "evidence": []
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X001",
+      "kind": "same_acronym_different_expansion",
+      "term": "CNN",
+      "details": [
+        {
+          "source_id": "primary",
+          "type": "method",
+          "name": "convolutional neural network",
+          "evidence": {
+            "source_id": "primary",
+            "paragraph_id": "example1-p001",
+            "quote": "We evaluate the convolutional neural network (CNN) on a clinical image dataset. The ",
+            "locator": "primary#example1-p001:c0-84",
+            "locator_kind": "jats_paragraph_id",
+            "basis": "acronym_definition"
+          }
+        },
+        {
+          "source_id": "secondary",
+          "type": "method",
+          "name": "cortical neural network",
+          "evidence": {
+            "source_id": "secondary",
+            "paragraph_id": "example2-p001",
+            "quote": "The cortical neural network (CNN) is a different model family in th",
+            "locator": "secondary#example2-p001:c0-67",
+            "locator_kind": "jats_paragraph_id",
+            "basis": "acronym_definition"
+          }
+        }
+      ],
+      "resolution": "not_merged",
+      "note": "the same acronym expands to different full names; a shared acronym is not a shared object"
+    },
+    {
+      "id": "XK001",
+      "kind": "cross_paper_value_difference",
+      "metric": "accuracy",
+      "node": "N005",
+      "same_subject": false,
+      "shared_subjects": [],
+      "values_by_source": [
+        {
+          "source_id": "primary",
+          "values": [
+            "84.0%",
+            "86.2%",
+            "91.4%"
+          ],
+          "by_subject": {
+            "cnn": [
+              "91.4%"
+            ],
+            "convolutional neural network": [
+              "86.2%"
+            ],
+            "support vector machine": [
+              "84.0%"
+            ]
+          },
+          "evidence": [
+            {
+              "paragraph_id": "example1-p001",
+              "locator": "primary#example1-p001:c80-200",
+              "observed_on": "CNN",
+              "section": "abstract",
+              "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+            },
+            {
+              "paragraph_id": "example1-p001",
+              "locator": "primary#example1-p001:c80-200",
+              "observed_on": "support vector machine",
+              "section": "abstract",
+              "quote": "The CNN achieved an accuracy of 91.4% on the held-out test set, while the baseline support vector machine reached 84.0%."
+            }
+          ]
+        },
+        {
+          "source_id": "secondary",
+          "values": [
+            "74.5%",
+            "78.0%"
+          ],
+          "by_subject": {
+            "neural network": [
+              "78.0%"
+            ],
+            "recurrent neural network": [
+              "74.5%"
+            ]
+          },
+          "evidence": [
+            {
+              "paragraph_id": "example2-p001",
+              "locator": "secondary#example2-p001:c134-323",
+              "observed_on": "neural network",
+              "section": "abstract",
+              "quote": "We compare the cortical neural network (CNN) with a recurrent neural network on cortical recordings, and the cortical neural network achieved an accuracy of 78.0% on the same decoding task."
+            },
+            {
+              "paragraph_id": "example2-p002",
+              "locator": "secondary#example2-p002:c0-97",
+              "observed_on": "recurrent neural network",
+              "section": "results",
+              "quote": "Using a recurrent neural network, we measured an accuracy of 74.5% on the cortical decoding task."
+            }
+          ]
+        }
+      ],
+      "resolution": "kept_separate",
+      "note": "the two papers report values for the same metric on different or unreported subjects; they are not comparable and are not averaged into one claim"
+    }
+  ],
+  "uncertainties": [
+    {
+      "id": "U-comention",
+      "kind": "co_mention_not_evidence",
+      "count": 7,
+      "detail": "同一句中两个对象共现但没有显式关系动词；未建边，只记为候选（题面要求共现不等于证据）"
+    },
+    {
+      "id": "U-XK001",
+      "kind": "cross_paper_value_difference",
+      "detail": "指标 accuracy 在两篇论文中取值不同；逐源保留，未合成单一结论",
+      "items": [
+        "XK001"
+      ]
+    },
+    {
+      "id": "U-name-conflicts",
+      "kind": "same_name_different_object",
+      "count": 1,
+      "detail": "同名不同义（缩写展开不同/类型不同）：未合并，保留为两个节点并记录依据",
+      "items": [
+        "X001"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "primary",
+      "role": "primary",
+      "doi": "10.0000/example.1",
+      "title": "Synthetic example paper one (example only)",
+      "authors": [
+        "Example Author A",
+        "Example Author B"
+      ],
+      "year": "2026",
+      "journal": null,
+      "license": "CC BY 4.0 (synthetic example text)",
+      "sha256": null,
+      "backend": "json",
+      "paragraphs": 3,
+      "locator_kind": "jats_paragraph_id",
+      "files": [
+        "example_primary.json"
+      ],
+      "metadata_basis": "corpus_manifest",
+      "issues": [],
+      "not_reported": []
+    },
+    {
+      "source_id": "secondary",
+      "role": "secondary",
+      "doi": "10.0000/example.2",
+      "title": "Synthetic example paper two (example only)",
+      "authors": [
+        "Example Author C"
+      ],
+      "year": "2026",
+      "journal": null,
+      "license": "CC BY 4.0 (synthetic example text)",
+      "sha256": null,
+      "backend": "json",
+      "paragraphs": 2,
+      "locator_kind": "jats_paragraph_id",
+      "files": [
+        "example_secondary.json"
+      ],
+      "metadata_basis": "file",
+      "issues": [],
+      "not_reported": []
+    }
+  ],
+  "summary": "Knowledge graph built from 2 supplied paper(s): primary(primary), secondary(secondary). 9 nodes / 10 edges; types: conclusion=1, dataset=1, method=6, metric=1. 1 object(s) appear in both papers with a written merge basis; 2 conflict(s) kept unmerged; 7 co-mention(s) recorded as candidates and deliberately not turned into edges. 6 queries executed (6 answered, 0 honestly empty). status=pending; every node and edge carries a source_id + paragraph_id + verbatim quote.",
+  "status": "pending",
+  "material_gaps": [],
+  "submission_meta": {
+    "case_id": "example-mini-two-papers",
+    "status": "complete",
+    "sources": [
+      {
+        "source_id": "primary",
+        "role": "primary",
+        "doi": "10.0000/example.1",
+        "title": "Synthetic example paper one (example only)",
+        "authors": [
+          "Example Author A",
+          "Example Author B"
+        ],
+        "year": "2026",
+        "journal": null,
+        "license": "CC BY 4.0 (synthetic example text)",
+        "sha256": null,
+        "backend": "json",
+        "paragraphs": 3,
+        "locator_kind": "jats_paragraph_id",
+        "files": [
+          "example_primary.json"
+        ],
+        "metadata_basis": "corpus_manifest",
+        "issues": [],
+        "not_reported": []
+      },
+      {
+        "source_id": "secondary",
+        "role": "secondary",
+        "doi": "10.0000/example.2",
+        "title": "Synthetic example paper two (example only)",
+        "authors": [
+          "Example Author C"
+        ],
+        "year": "2026",
+        "journal": null,
+        "license": "CC BY 4.0 (synthetic example text)",
+        "sha256": null,
+        "backend": "json",
+        "paragraphs": 2,
+        "locator_kind": "jats_paragraph_id",
+        "files": [
+          "example_secondary.json"
+        ],
+        "metadata_basis": "file",
+        "issues": [],
+        "not_reported": []
+      }
+    ],
+    "degradations": [],
+    "material_gaps": [],
+    "uncertainties": [
+      {
+        "id": "U-comention",
+        "kind": "co_mention_not_evidence",
+        "count": 7,
+        "detail": "同一句中两个对象共现但没有显式关系动词；未建边，只记为候选（题面要求共现不等于证据）"
+      },
+      {
+        "id": "U-XK001",
+        "kind": "cross_paper_value_difference",
+        "detail": "指标 accuracy 在两篇论文中取值不同；逐源保留，未合成单一结论",
+        "items": [
+          "XK001"
+        ]
+      },
+      {
+        "id": "U-name-conflicts",
+        "kind": "same_name_different_object",
+        "count": 1,
+        "detail": "同名不同义（缩写展开不同/类型不同）：未合并，保留为两个节点并记录依据",
+        "items": [
+          "X001"
+        ]
+      }
+    ],
+    "run": {
+      "backend": [
+        "json"
+      ],
+      "input_dir": "submission\\examples",
+      "files_seen": [
+        {
+          "file": "example_primary.json",
+          "bytes": 1317,
+          "role": "primary",
+          "sha16": "ace73a79ed3a323e",
+          "paragraphs": 3,
+          "backend": "json"
+        },
+        {
+          "file": "example_secondary.json",
+          "bytes": 1011,
+          "role": "secondary",
+          "sha16": "776545204e097404",
+          "paragraphs": 2,
+          "backend": "json"
+        },
+        {
+          "file": "example_case.json",
+          "bytes": 1335,
+          "role": "extra",
+          "sha16": "fb8d0c6bf01c4765",
+          "manifest_entries": 1
+        }
+      ],
+      "notes": [],
+      "case_path": "submission\\examples\\example_case.json"
+    },
+    "contract_shape": "list",
+    "contract_warnings": [],
+    "contract_mapping": [
+      {
+        "field": "case_id",
+        "source_key": "case_id",
+        "how": "exact",
+        "declared_type": "string"
+      },
+      {
+        "field": "knowledge_graph",
+        "source_key": "knowledge_graph",
+        "how": "exact",
+        "declared_type": "object"
+      },
+      {
+        "field": "entities",
+        "source_key": "nodes",
+        "how": "synonym",
+        "declared_type": "array"
+      },
+      {
+        "field": "relations",
+        "source_key": "edges",
+        "how": "synonym",
+        "declared_type": "array"
+      },
+      {
+        "field": "evidence",
+        "source_key": "evidence",
+        "how": "exact",
+        "declared_type": "array"
+      },
+      {
+        "field": "queries",
+        "source_key": "queries",
+        "how": "exact",
+        "declared_type": "array"
+      },
+      {
+        "field": "merge_decisions",
+        "source_key": "merges",
+        "how": "synonym",
+        "declared_type": "array"
+      },
+      {
+        "field": "conflicts",
+        "source_key": "conflicts",
+        "how": "exact",
+        "declared_type": "array"
+      },
+      {
+        "field": "uncertainties",
+        "source_key": "uncertainties",
+        "how": "exact",
+        "declared_type": "array"
+      },
+      {
+        "field": "sources",
+        "source_key": "sources",
+        "how": "exact",
+        "declared_type": "array"
+      },
+      {
+        "field": "summary",
+        "source_key": "summary",
+        "how": "exact",
+        "declared_type": "string"
+      },
+      {
+        "field": "status",
+        "source_key": "status",
+        "how": "exact",
+        "declared_type": "string"
+      }
+    ],
+    "stats": {
+      "nodes": 9,
+      "edges": 10,
+      "nodes_by_type": {
+        "conclusion": 1,
+        "dataset": 1,
+        "method": 6,
+        "metric": 1
+      },
+      "edges_by_type": {
+        "concludes_about": 2,
+        "evaluates_on": 1,
+        "improves": 1,
+        "outperforms": 1,
+        "reports_value": 5
+      },
+      "shared_nodes": 1,
+      "merges": 3,
+      "conflicts": 2,
+      "candidate_merges": 0,
+      "candidate_relations": 7,
+      "observations": 5,
+      "coverage": {
+        "paragraphs": 5,
+        "paragraphs_by_source": {
+          "primary": 3,
+          "secondary": 2
+        }
+      }
+    },
+    "schema_version": "kg-skill/1.0",
+    "delta": null,
+    "canonical": {}
+  }
+}

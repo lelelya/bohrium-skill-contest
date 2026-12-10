@@ -1,0 +1,27 @@
+{
+  "case_id": "example-mini-two-papers",
+  "note": "Illustrative fixture for this Skill's documentation. It is an EXAMPLE, not a formal case and not a prepared answer. Both papers are synthetic text written for documentation; they are not real publications.",
+  "doi": "10.0000/example.1",
+  "title": "Synthetic example paper one (example only)",
+  "authors": ["Example Author A", "Example Author B"],
+  "materials": ["example_primary.json", "example_secondary.json"],
+  "locator_note": "paragraph ids are supplied by the case material; they are organizer JATS paragraph ids, not PDF pages",
+  "output_contract": [
+    {"name": "case_id", "type": "string"},
+    {"name": "knowledge_graph", "type": "object"},
+    {"name": "entities", "type": "array"},
+    {"name": "relations", "type": "array"},
+    {"name": "evidence", "type": "array"},
+    {"name": "queries", "type": "array"},
+    {"name": "merge_decisions", "type": "array"},
+    {"name": "conflicts", "type": "array"},
+    {"name": "uncertainties", "type": "array"},
+    {"name": "sources", "type": "array"},
+    {"name": "summary", "type": "string"},
+    {"name": "status", "type": "string"}
+  ],
+  "questions": [
+    "How are the convolutional neural network and the support vector machine connected in these papers?",
+    "What accuracy values does each paper report?"
+  ]
+}
