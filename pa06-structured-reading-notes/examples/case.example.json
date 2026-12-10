@@ -1,0 +1,30 @@
+{
+  "case_id": "example-text-paper",
+  "task": "Turn the paper into section-aligned structured reading notes with evidence for every key statement.",
+  "materials": [
+    {
+      "path": "example_paper.txt",
+      "media_type": "text/plain"
+    }
+  ],
+  "output_contract": {
+    "case_id": "string",
+    "paper_card": {
+      "type": "object",
+      "properties": {
+        "title": "string",
+        "research_question": "string",
+        "data": "string",
+        "method": "string",
+        "findings": "string",
+        "conclusions": "string",
+        "limitations": "string"
+      }
+    },
+    "section_notes": "array",
+    "knowledge_items": "array",
+    "evidence": "array",
+    "status": "string",
+    "uncertainties": "array"
+  }
+}

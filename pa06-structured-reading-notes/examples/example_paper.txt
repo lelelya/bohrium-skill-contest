@@ -1,0 +1,22 @@
+Synthetic Study of Widget Throughput under Load
+
+Abstract
+We study whether widget throughput degrades under sustained load. We find that throughput falls by 37% when queue depth exceeds 512 items, and we show which configuration thresholds keep the system responsive.
+
+1 Introduction
+This paper addresses the question of how queue depth affects widget throughput in batch pipelines. Prior work did not control for arrival bursts, which makes earlier measurements hard to compare. We therefore run a controlled experiment with fixed arrival patterns and report the configuration we used.
+
+2 Data
+We use the OpenWidget corpus, which contains 128,000 requests collected over 14 days from 3 production clusters. We split the data into 80% training, 10% validation and 10% test sets. All request identifiers were removed before release.
+
+3 Method
+We train a gradient-boosted model with 300 trees, a learning rate of 0.05 and a maximum depth of 6. All experiments run on 2 NVIDIA A100 GPUs for 11 hours. Queue depth is measured once per second and averaged over 5-second windows.
+
+4 Results
+Throughput decreases from 1,240 to 781 requests per second, a 37% reduction, when queue depth exceeds 512 items. Our model predicts this threshold with an F1 of 0.88 on the OpenWidget test set, compared with 0.81 for the arrival-rate baseline. The reduction is consistent across all three clusters.
+
+5 Limitations
+Our results apply only to batch pipelines with fewer than 8 workers, and we did not evaluate streaming workloads. The corpus covers a single three-cluster deployment, so cross-datacenter replication is left to future work. We also assume that request sizes do not change during a run.
+
+6 Conclusion
+Queue depth is the dominant factor for widget throughput in our setting. Keeping queue depth below 512 items preserves most of the measured throughput, and the configuration thresholds reported here can be reused for capacity planning.
