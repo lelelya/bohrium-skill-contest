@@ -18,6 +18,8 @@ import json
 import os
 import re
 import sys
+
+sys.dont_write_bytecode = True
 from typing import Any, Dict, List, Optional
 
 HERE = os.path.dirname(os.path.abspath(__file__))

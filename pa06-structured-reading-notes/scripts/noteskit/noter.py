@@ -203,8 +203,8 @@ def refine(payload: Dict[str, Any]) -> Dict[str, Any]:
             paragraphs.append({"text": text, "locator": locator, "page": _page_of(blocks, locator)})
         if not is_plausible_heading(heading, title):
             dropped.append({"heading": heading, "locator": sec.get("locator"), "paragraphs": len(paragraphs)})
-            if len(heading) >= 40 and not looks_like_table_row(heading):
-                if re.search(r"[.!?\u3002\uff01\uff1f]\s|\u3002", heading + " "):
+            if len(heading) >= 40 and len(heading.split()) >= 5 and not looks_like_table_row(heading):
+                if True:
                     paragraphs = [
                         {
                             "text": heading,
@@ -247,7 +247,9 @@ def refine(payload: Dict[str, Any]) -> Dict[str, Any]:
         title_key = match_norm(sec["title"])
         is_reference_title = title_key in REFERENCE_TITLES
         is_back_matter = title_key in BACK_MATTER_TITLES or bool(APPENDIX_TITLE_RE.search(sec["title"]))
-        if region == "body":
+        if is_reference_title:
+            region = "references"
+        elif region == "body":
             if is_reference_title:
                 region = "references"
             elif is_back_matter:
@@ -664,6 +666,11 @@ def build_candidates(main_sections: List[Dict[str, Any]], limit_chars: int = 400
             locator = paragraph.get("locator") or ""
             page = int(paragraph.get("page") or 0)
             for sentence in split_sentences(text):
+                if not re.search(r"[.!?\u3002\uff01\uff1f]\s*[\"')\]]?$", sentence.strip()):
+                    continue  # never quote a fragment cut by the layout
+                stripped = sentence.strip()
+                if stripped[:1].islower() or stripped[:1] in ",;:":
+                    continue  # never start a quote mid-sentence either
                 if _looks_tabular(sentence):
                     continue
                 if len(sentence) > limit_chars:
@@ -765,9 +772,12 @@ DIRECTION_UP_RE = re.compile(r"(?i)\b(?:improv|increas|gain|surpass|outperform|b
 DIRECTION_DOWN_RE = re.compile(r"(?i)\b(?:decreas|reduc|lower|drop|fall|fewer|worse)\w*\b")
 
 
+SUPERSCRIPT_MAP = str.maketrans("\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207b\u207a",
+                                "0123456789-+")
+EXPONENT_SUFFIX = r"(?:\s*[\u00d7x]\s*10\s*[\^\-\u2212]?\s*\d+|\s*[\^\-\u2212]\s*\d+|[\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207b\u207a]+)?"
 SYMBOL_PARAM_RE = re.compile(
     r"(?<![\w.])([A-Za-z\u03b1-\u03c9\u0391-\u03a9\u03f5\u03b5][A-Za-z0-9_]{0,10})\s*=\s*"
-    r"(\d+(?:\.\d+)?(?:\s*[\u00d7x]\s*10\s*[\^\-\u2212]?\s*\d+)?)"
+    r"(\d+(?:\.\d+)?" + EXPONENT_SUFFIX + r")"
 )
 SYMBOL_STOPWORDS = {"fig", "figure", "table", "tab", "eq", "equation", "sec", "section", "page", "p", "ref"}
 PARAM_REV_RE = re.compile(
@@ -783,6 +793,31 @@ HYPER_CUE_RE = re.compile(
 )
 
 
+def _normalize_value(value: str) -> str:
+    """Normalise an exponent only when the source really encodes one.
+
+    "10⁻⁹" (superscript digits), "10−9" (unicode minus), "10^-9" and "2e-5" are
+    exponent forms; "512" and "0.98" are plain numbers and must stay literal.
+    """
+    raw = str(value or "")
+    superscripts = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207b\u207a"
+    if any(ch in raw for ch in superscripts):
+        match = re.fullmatch(r"(\d+(?:\.\d+)?)([%s]+)" % superscripts, raw.strip())
+        if match:
+            return "%s^%s" % (match.group(1), match.group(2).translate(SUPERSCRIPT_MAP))
+        return raw
+    text = re.sub(r"\s+", "", raw).replace("\u2212", "-").replace("\u2013", "-")
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)\^([-+]?\d+)", text)
+    if match:
+        return "%s^%s" % (match.group(1), match.group(2))
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)[eE]([-+]?\d+)", text)
+    if match:
+        return "%se%s" % (match.group(1), match.group(2))
+    if re.fullmatch(r"10-\d+", text):
+        return "10^%s" % text[2:]
+    return raw
+
+
 def _value_key(value: str) -> str:
     match = re.match(r"^\s*([0-9]+(?:[.,][0-9]+)?)", value or "")
     return match.group(1).replace(",", "") if match else (value or "").strip().lower()
@@ -796,7 +831,7 @@ def extract_symbol_conditions(candidates: Iterable[Candidate]) -> List[Dict[str,
             continue
         for match in SYMBOL_PARAM_RE.finditer(cand.sentence):
             name = match.group(1)
-            value = norm_space(match.group(2)).strip().rstrip(".,;:")
+            value = _normalize_value(norm_space(match.group(2)).strip().rstrip(".,;:"))
             if name.lower() in SYMBOL_STOPWORDS:
                 continue
             key = (name.lower(), _value_key(value))
@@ -1382,12 +1417,13 @@ def build_section_notes(main_sections: List[Dict[str, Any]], candidates: List[Ca
             used.add(match_norm(first.sentence))
             evidence.append(first.as_evidence())
         if not conclusion:
-            last = pool[-1]
-            if match_norm(last.sentence) not in used:
-                conclusion = last.sentence
-                conclusion_basis = "last_sentence"
-                used.add(match_norm(last.sentence))
-                evidence.append(last.as_evidence())
+            for cand in reversed(pool):
+                if match_norm(cand.sentence) not in used:
+                    conclusion = cand.sentence
+                    conclusion_basis = "last_complete_sentence"
+                    used.add(match_norm(cand.sentence))
+                    evidence.append(cand.as_evidence())
+                    break
 
         key_points: List[Dict[str, Any]] = []
         for _ in range(2):

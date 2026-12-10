@@ -98,14 +98,21 @@ default schema is emitted: `paper_card`, `sections`, `knowledge_items`, `evidenc
 ```
 
 ### Degradation severities
-- `info` — information gaps: `not_reported` fields, pages without a text layer,
-  degraded section detection, table blocks removed from the prose. They are listed
-  for the reviewer and do **not** downgrade the run.
+- `info` — information gaps and what the parser deliberately excluded: `not_reported`
+  fields, pages without a text layer, degraded section detection, rejected heading
+  candidates (`headings_rejected`), table rows removed from the prose
+  (`table_blocks_excluded`, `table_rows_excluded`), captions excluded
+  (`captions_excluded`), and footnotes/margin/licence lines excluded
+  (`boilerplate_excluded`). They are listed for the reviewer, do **not** downgrade the
+  run, and nothing is dropped silently.
 - `blocking` — `material_unreadable`. With a blocking gap the run is `failed`.
 
 `validate_result` enforces: `case_id` present and matching; every contract field
 present with a compatible type; `complete` has no null required field and no blocking
-degradation; every quote verifies; every locator parses and exists.
+degradation; every quote verifies (counted once per unique locator+quote, the same
+number `run` reports); every locator parses and exists; the reference-region flag
+agrees with the parsed sections. Its `verification_scope` states what is out of scope:
+layout correctness, semantic completeness, OCR and table extraction.
 
 ## 4. Section notes
 

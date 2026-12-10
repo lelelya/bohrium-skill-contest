@@ -21,6 +21,8 @@ import argparse
 import os
 import shutil
 import sys
+
+sys.dont_write_bytecode = True
 from typing import Any, Dict, List, Optional
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -85,25 +87,46 @@ def main(argv: Optional[List[str]] = None) -> int:
                 pass
 
     validation = ckit.validate_result(result, case, evidence)
+    # anchor failures are not cosmetic: record them as degradations and never
+    # leave a complete status behind
+    mismatches = (validation.get("anchors") or {}).get("mismatches") or []
+    if mismatches:
+        meta = result.get(ckit.META_KEY) or result.get("_" + ckit.META_KEY) or {}
+        degradations = list(meta.get("degradations") or [])
+        degradations.append({"kind": "anchor_mismatch", "count": len(mismatches),
+                             "fields": [str(m.get("field")) for m in mismatches[:8]],
+                             "detail": "some locator-backed values are not verbatim in the source"})
+        meta["degradations"] = degradations
+        if meta.get("status") == "complete":
+            ckit.set_status(result, "partial")
+        validation = ckit.validate_result(result, case, evidence)
+    if validation.get("coverage", {}).get("required_missing") and \
+            (result.get("submission_meta") or {}).get("status") == "complete":
+        ckit.set_status(result, "partial")
+        validation = ckit.validate_result(result, case, evidence)
+    util.write_json(out_path, result)
     util.write_json(os.path.join(out_dir, "validation.json"), validation)
 
+    meta = result.get(ckit.META_KEY) or result.get("_" + ckit.META_KEY) or {}
     if not args.quiet:
         summary = {
             "ok": validation["ok"],
-            "status": result.get(ckit.META_KEY, {}).get("status"),
+            "status": meta.get("status"),
+            "status_consistent": result.get("status") == meta.get("status"),
             "case_id": result.get("case_id"),
             "contract_shape": report.get("contract_shape"),
             "fields_filled": "%s/%s" % (report.get("n_filled"), report.get("n_fields")),
             "unfilled": report.get("unfilled"),
+            "required_missing": report.get("required_missing"),
+            "anchors": validation.get("anchors"),
             "violations": len(validation["violations"]),
             "warnings": len(validation["warnings"]),
-            "anchors": validation.get("anchors"),
             "out": out_path,
         }
         import json
 
         print(json.dumps(summary, ensure_ascii=False))
-    return 0 if validation["ok"] else 2
+    return 0 if not validation["violations"] else 2
 
 
 if __name__ == "__main__":

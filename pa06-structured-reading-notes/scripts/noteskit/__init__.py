@@ -9,4 +9,4 @@ Three merged modules, standard library only (PDF libraries are optional probes):
 """
 from __future__ import annotations
 
-__version__ = "2.1.0"
+__version__ = "2.3.0"

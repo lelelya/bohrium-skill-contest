@@ -1,2 +1,2 @@
-﻿https://github.com/lelelya/bohrium-skill-contest/tree/main/pa08-research-pdf-parsing
+https://github.com/lelelya/bohrium-skill-contest/tree/main/pa08-research-pdf-parsing
 SKILL.md

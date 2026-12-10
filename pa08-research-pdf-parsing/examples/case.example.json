@@ -58,7 +58,8 @@
         "properties": {
           "question": {"type": "string"},
           "answer": {"type": "string"},
-          "locator": {"type": "string"}
+          "locator": {"type": "string"},
+          "excerpt": {"type": "string"}
         }
       }
     }

@@ -152,9 +152,10 @@
   "uncertainties": [],
   "answers": [
     {
-      "question": "Which model has the highest Accuracy in Table 1?",
+      "question": "which model has the highest Accuracy in Table 1?",
       "answer": "Alpha",
-      "locator": "p2:b4"
+      "locator": "p2:b4",
+      "excerpt": "| Alpha | 91.2 | 88.5 |"
     }
   ],
   "case_id": "example-demo",
@@ -304,17 +305,16 @@
         "answers"
       ],
       "unfilled": [],
-      "patched": [
-        "answers"
-      ],
+      "required_missing": [],
+      "patched": [],
       "warnings": []
     },
     "run": {
-      "generated_at": "2026-12-09T22:45:42+0800",
+      "generated_at": "2026-12-10T20:04:40+0800",
       "generator": "pdflit make_result",
       "backend": "pymupdf",
       "backend_version": "1.24.14",
-      "elapsed_seconds": 0.36,
+      "elapsed_seconds": 0.57,
       "documents": 1
     },
     "integrity": {

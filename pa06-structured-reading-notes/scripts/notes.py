@@ -30,7 +30,7 @@ if HERE not in sys.path:
 
 from noteskit import contract, noter, reader
 
-VERSION = "2.1.0"
+VERSION = "2.3.0"
 TEXT_SUFFIXES = {".txt", ".md", ".markdown", ".text", ".xml", ".html", ".htm", ".json", ".tex"}
 ALL_SUFFIXES = TEXT_SUFFIXES | {".pdf"}
 FIELDS = ("research_question", "data", "method", "findings", "conclusions", "limitations")
@@ -206,6 +206,41 @@ def build_notes(payload: Optional[Dict[str, Any]], info: Dict[str, Any], case_id
     }
 
 
+def _add_dropped_block_gaps(notes: Dict[str, Any]) -> None:
+    stats = ((notes.get("payload") or {}).get("stats") or {})
+    gaps = notes.setdefault("degradations", [])
+    if stats.get("excluded_boilerplate_lines"):
+        gaps.append({"kind": "boilerplate_excluded", "severity": "info",
+                     "detail": "%d footnote/margin/licence line(s) kept out of the body text"
+                               % stats["excluded_boilerplate_lines"]})
+    if stats.get("dropped_captions"):
+        gaps.append({"kind": "captions_excluded", "severity": "info",
+                     "detail": "%d figure/table caption line(s) treated as structure, not prose"
+                               % stats["dropped_captions"]})
+    if stats.get("table_lines"):
+        sample = (stats.get("table_blocks") or [])[:10]
+        gaps.append({"kind": "table_blocks_excluded", "severity": "info",
+                     "detail": "%d table line(s) kept out of the body prose" % stats["table_lines"],
+                     "locators": sample})
+    tree = notes.get("tree") or {}
+    refined_rows = tree.get("dropped_table_rows") or []
+    if refined_rows:
+        gaps.append({"kind": "table_rows_excluded", "severity": "info",
+                     "detail": "%d table-like paragraph(s) removed from the prose" % len(refined_rows),
+                     "locators": [item.get("locator") for item in refined_rows[:10] if item.get("locator")]})
+    dropped = tree.get("dropped_headings") or []
+    if dropped:
+        gaps.append({"kind": "headings_rejected", "severity": "info",
+                     "detail": "%d implausible heading(s) rejected; their text is kept as a paragraph when it is prose"
+                               % len(dropped),
+                     "locators": [item.get("locator") for item in dropped[:10] if item.get("locator")]})
+    rescued = tree.get("rescued_sections") or []
+    if rescued:
+        gaps.append({"kind": "empty_sections_rescued", "severity": "info",
+                     "detail": "%d heading(s) had no paragraph; the next prose block was attached" % len(rescued),
+                     "locators": [item.get("locator") for item in rescued[:10] if item.get("locator")]})
+
+
 def _reference_info(tree: Dict[str, Any]) -> Dict[str, Any]:
     reference_sections = tree.get("reference_sections") or []
     if not reference_sections:
@@ -296,6 +331,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     blocks = contract.block_index(primary["payload"]) if primary else {}
 
     notes = finalize_notes(notes, blocks)
+    _add_dropped_block_gaps(notes)
     result, contract_report = contract.build_result(case, notes)
     status, reason = decide_status(notes, contract_report)
     if args.status == "partial" and status == "complete":
@@ -306,6 +342,8 @@ def cmd_run(args: argparse.Namespace) -> int:
     meta["status_reason"] = reason
     result[contract.META_KEY] = meta
     validation = contract.validate_result(result, case, blocks)
+    notes["status"], notes["status_reason"] = status, reason
+    notes["notes_markdown"] = noter.render_notes(notes)
 
     parse_dir = os.path.join(work_dir, "parse")
     os.makedirs(parse_dir, exist_ok=True)
@@ -313,22 +351,24 @@ def cmd_run(args: argparse.Namespace) -> int:
         "schema": "pa06.notes.pack.v2", "blocks": (primary["payload"] or {}).get("blocks") if primary else [],
         "sections": (primary["payload"] or {}).get("sections") if primary else [],
         "metadata": (primary["payload"] or {}).get("metadata") if primary else {},
+        "stats": (primary["payload"] or {}).get("stats") if primary else {},
         "materials": [item.get("info") for item in parsed if item.get("info")],
         "materials_failed": errors,
     })
     reader.write_json(os.path.join(out_dir, "result.json"), result)
-    reader.write_text(os.path.join(out_dir, "notes.md"), notes.get("notes_markdown") or "")
     reader.write_json(os.path.join(out_dir, "evidence.json"),
                       {"anchors": notes.get("evidence") or [], "check": notes.get("anchor_check") or {}})
     reader.write_json(os.path.join(out_dir, "coverage.json"), notes.get("coverage") or {})
     reader.write_json(os.path.join(out_dir, "validation.json"), validation)
 
+    reader.write_text(os.path.join(out_dir, "notes.md"), notes.get("notes_markdown") or "")
     summary = {
         "ok": validation.get("ok"), "status": status, "case_id": notes.get("case_id"),
         "contract_shape": contract_report.get("contract_shape"),
         "fields_filled": "%s/%s" % (contract_report.get("n_filled"), contract_report.get("n_fields")),
         "sections": len(notes.get("sections") or []), "knowledge_items": len(notes.get("knowledge_items") or []),
-        "anchors": "%s/%s" % ((notes.get("anchor_check") or {}).get("ok"), (notes.get("anchor_check") or {}).get("checked")),
+        "anchors": "%s/%s" % ((validation.get("coverage") or {}).get("anchors_ok"),
+                              (validation.get("coverage") or {}).get("anchors_checked")),
         "fields": {field: (notes.get("card", {}).get(field) or {}).get("status") for field in FIELDS},
         "gaps": len(notes.get("degradations") or []), "violations": len(validation.get("violations") or []),
         "elapsed_s": notes["run"].get("elapsed_s"), "out": out_dir,
@@ -352,6 +392,22 @@ def resolve_parse_dir(requested: str, result_path: str) -> Tuple[str, List[str]]
     return candidates[0] if candidates else requested, candidates
 
 
+REFERENCE_TITLES = {"references", "bibliography", "works cited", "literature cited"}
+
+
+def _check_reference_flag(report: Dict[str, Any], result: Dict[str, Any], pack: Dict[str, Any]) -> None:
+    headings = [str((section or {}).get("heading") or "").lower().rstrip(" .:")
+                for section in (pack or {}).get("sections") or []]
+    has_reference_heading = any(heading in REFERENCE_TITLES for heading in headings)
+    flag = bool(((result.get("submission_meta") or {}).get("coverage") or {}).get("reference_region_excluded"))
+    if has_reference_heading != flag:
+        report.setdefault("violations", []).append({
+            "code": "reference_region_inconsistent",
+            "detail": "pack has reference heading=%s but coverage.reference_region_excluded=%s"
+                      % (has_reference_heading, flag)})
+        report["ok"] = False
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
     case = reader.read_json(os.path.abspath(args.case), {}) if args.case else {}
     if not isinstance(case, dict):
@@ -369,6 +425,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
                   "warnings": [], "coverage": {}, "anchors": {}}
     else:
         report = contract.validate_result(result, case, blocks)
+        _check_reference_flag(report, result, pack)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
@@ -394,7 +451,7 @@ def cmd_query(args: argparse.Namespace) -> int:
     coverage = reader.read_json(os.path.join(out_dir, "coverage.json"), {}) or {}
     evidence = (reader.read_json(os.path.join(out_dir, "evidence.json"), {}) or {}).get("anchors") or []
     meta = card.get(contract.META_KEY) or {}
-    command = args.command
+    command = args.action
     if command == "outline":
         print("case: %s  status: %s" % (meta.get("case_id") or card.get("case_id") or "-", meta.get("status") or "-"))
         print("reason: %s" % (meta.get("status_reason") or ""))
@@ -411,7 +468,8 @@ def cmd_query(args: argparse.Namespace) -> int:
                 shown += 1
                 if shown >= args.limit:
                     return 0
-        print("no hit for %r" % args.arg)
+        if shown == 0:
+            print("no hit for %r" % args.arg)
         return 0
     print("usage: query outline|search")
     return 2
@@ -437,7 +495,7 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument("--json", action="store_true")
     query = sub.add_parser("query", help="inspect the produced notes")
     query.add_argument("--out", default="/app/output")
-    query.add_argument("command", choices=["outline", "search"])
+    query.add_argument("action", choices=["outline", "search"])
     query.add_argument("arg", nargs="?", default="")
     query.add_argument("--limit", type=int, default=8)
     return parser

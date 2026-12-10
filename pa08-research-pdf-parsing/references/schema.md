@@ -80,6 +80,12 @@ The top level is **defined by the case**, not by this skill:
   name (nested objects are preserved; array-of-object items are projected to the
   requested keys);
 - `case_id` is always present at the top level;
+- a top-level `status` is always present and is **the same value** as
+  `submission_meta.status` (one truth source; there is no second status);
+- case questions are auto-answered when the contract asks for them, as
+  `[{"question", "answer", "locator", "excerpt"}]`; the answer is a verbatim
+  fragment of the evidence block (table cell / sentence), and matching failure
+  leaves `answers: null` + a `question_unanswered` degradation;
 - extra supported keys are only added when the case asks for them or the agent
   patches them;
 - `submission_meta` holds:
@@ -90,9 +96,9 @@ The top level is **defined by the case**, not by this skill:
   "status": "complete | partial | failed",
   "sources": [{"locator": "p3:b2", "page": 3, "kind": "paragraph", "excerpt": "..."}],
   "degradations": [{"kind": "unreliable_tables", "count": 2, "locators": [...]},
-                   {"kind": "contract_field_unfilled", "field": "answers", "detail": "..."}],
+                   {"kind": "required_field_unfilled", "field": "answers", "detail": "..."}],
   "contract": {"shape": "json-schema", "fields": ["metadata", "sections"],
-               "unfilled": [], "patched": ["answers"], "warnings": []},
+               "unfilled": [], "required_missing": [], "patched": ["answers"], "warnings": []},
   "run": {"generated_at": "...", "generator": "pdflit make_result",
           "backend": "pymupdf", "backend_version": "1.24.14", "documents": 1},
   "integrity": {"sha256": "...", "source_pages": 15}
@@ -106,6 +112,9 @@ When the contract is absent, the canonical document object is emitted
 Status rule: `failed` if the PDF could not be read; otherwise `complete` only
 when every required contract field is non-null **and** there is no degradation;
 otherwise `partial`. `--status` can downgrade but never upgrade past this rule.
+The same computed status is written to the top level and to
+`submission_meta.status`; `validate_result.py` treats a mismatch or an empty
+required field as a failure (exit non-zero).
 
 ## 4. Degradation kinds
 
@@ -119,11 +128,28 @@ otherwise `partial`. `--status` can downgrade but never upgrade past this rule.
 | `no_pdf_found` | the case references no readable PDF |
 | `unreliable_tables` | table recovered but structure check failed (rows kept, flagged) |
 | `equation_symbols_uncertain` | missing glyphs / empty equation text layer |
-| `contract_field_unfilled` | contract field the parser cannot map (null + hint) |
+| `contract_field_unfilled` | optional contract field the parser cannot map (null + hint) |
+| `required_field_unfilled` | required contract field is null/empty; status cannot be complete |
+| `question_unanswered` | a case question had no evidence-backed answer (answers keeps only answered items, or null) |
+| `no_case_questions` | the contract asks for answers but case.json contains no question text |
+| `anchor_mismatch` | a locator-backed value is not verbatim in its source block; status is forced to partial |
 | `multiple_pdfs` | more than one PDF; the first is primary, others under `documents` |
 | `page_warnings` | backend-level extraction warnings (kept verbatim) |
 
-## 5. Query helpers
+## 5. Answers and patches
+
+- Auto-answer: questions are extracted from `task` / `prompt` / `question(s)`
+  fields in `case.json`; a table question ("which model has the highest
+  Accuracy in Table 1?") is answered from the table cells (max/min/entity),
+  otherwise the best-matching source sentence is used. Every answer carries
+  `locator` and a verbatim `excerpt`.
+- Patch: `--patch patch.json` remains an **optional override**. If a patch item
+  carries `excerpt`, that excerpt is the anchored evidence and a
+  natural-language `answer` next to it is allowed. Without `excerpt`, every text
+  field is checked verbatim; a mismatch is recorded in
+  `submission_meta.degradations` and the status becomes `partial`.
+
+## 6. Query helpers
 
 `scripts/query.py` reads the parse pack only (no PDF re-parse):
 

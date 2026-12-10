@@ -512,14 +512,25 @@ def _simple(value: Any, declared: Optional[str]) -> Any:
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             return str(value)
         if isinstance(value, list):
-            parts = [v if isinstance(v, str) else json.dumps(v, ensure_ascii=False) for v in value]
+            parts = []
+            for item in value:
+                if isinstance(item, str):
+                    parts.append(item)
+                elif isinstance(item, dict):
+                    for key in ("text", "quote", "summary", "definition", "term", "title"):
+                        candidate = item.get(key)
+                        if isinstance(candidate, str) and candidate.strip():
+                            parts.append(candidate)
+                            break
             return "; ".join(p for p in parts if p)
         if isinstance(value, dict):
             for key in ("text", "quote", "summary", "definition", "headline", "note", "value", "title", "heading"):
                 candidate = value.get(key)
                 if isinstance(candidate, str) and candidate.strip():
                     return candidate
-            return json.dumps(value, ensure_ascii=False)
+            if value.get("status") == "not_reported" or value.get("searched"):
+                return "not reported"
+            return ""
         return str(value)
     if declared in ("number", "integer"):
         if isinstance(value, bool):
@@ -798,6 +809,15 @@ def validate_result(
 
     locators_checked = 0
     pairs = list(_iter_quote_pairs(result))
+    unique_pairs = []
+    seen_pairs = set()
+    for path, locator, quote in pairs:
+        key = (locator, match_norm(quote))
+        if key in seen_pairs:
+            continue
+        seen_pairs.add(key)
+        unique_pairs.append((path, locator, quote))
+    pairs = unique_pairs
     anchor_report = verify_all(
         [{"locator": loc, "quote": quote, "used_by": [path]} for path, loc, quote in pairs],
         blocks,
@@ -826,6 +846,15 @@ def validate_result(
         "status": status,
     }
     return {
+        "verification_scope": {
+            "checks": ["contract field presence and type", "case_id matches the case",
+                       "locator syntax and existence", "quote verbatim at its locator",
+                       "status honesty (no blocking degradation with complete, no null required field)"],
+            "not_checked": ["layout correctness: whether the parser attached the right text to the right block",
+                            "semantic completeness or correctness of the notes",
+                            "OCR of scanned pages", "table/figure extraction accuracy"],
+            "note": "A passing result means every quote matches its own source block; it does not prove "
+                    "that the block is the semantically right one."},
         "ok": not violations,
         "violations": violations,
         "warnings": warnings,

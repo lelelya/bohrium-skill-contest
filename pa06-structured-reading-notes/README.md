@@ -39,10 +39,10 @@ The chosen PDF backend is recorded in `submission_meta.sources`.
 
 | Material | Pages | Sections | Contract fields | Anchors | End-to-end |
 |---|---|---|---|---|---|
-| arXiv 1706.03762 (Transformer) | 15 | 25 (24 with body notes) | 7/7 filled | 80/80 verbatim | 0.7 s |
-| arXiv 1810.04805 (BERT, two columns) | 16 | 18 | 7/7 filled | 78/78 verbatim | 0.6 s |
-| 45-page stacked paper | 45 | 25 | — | tested | ≈2 s |
-| synthetic 2-page paper | 2 | 7 (incl. Limitations) | 6/6 filled | 14/14 verbatim | 0.1 s |
+| arXiv 1706.03762 (Transformer) | 15 | 22 (21 with body notes) | 7/7 filled | 64/64 verbatim | 0.3–0.7 s |
+| arXiv 1810.04805 (BERT, two columns) | 16 | 17 | 7/7 filled | 56/56 verbatim | 0.3–0.6 s |
+| 45-page stacked paper | 45 | 22 | — | 64/64 verbatim | ≈1 s |
+| synthetic 2-page paper | 2 | 7 (incl. Limitations) | 6/6 filled | 12/12 verbatim | 0.1 s |
 | Chinese plain-text paper | 1 (text) | 7 | — | 13/13 verbatim | 0.02 s |
 
 Both real papers come out `complete` with `limitations` recorded as `not_reported`

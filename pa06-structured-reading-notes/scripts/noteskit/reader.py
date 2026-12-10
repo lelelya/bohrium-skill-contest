@@ -326,6 +326,37 @@ def _read_pdf(path: str, backend: str, max_pages: int) -> Dict[str, Any]:
     return {"pages": pages, "backend": chosen or "", "backend_info": info, "attempts": attempts, "error": error}
 
 
+BOILERPLATE_RE = re.compile(
+    r"(?i)(equal contribution|copyright|\u00a9|all rights reserved|permission to (make|reproduce)|"
+    r"provided proper attribution|google hereby|licensed under|corresponding author|work performed while|"
+    r"now at |\barxiv:\s*\d{4}\.|@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|reproduce the tables|solely for use|"
+    r"journalistic or scholarly|author contributions|designed and implemented|equal contribution)"
+)
+CAPTION_RE = re.compile(r"^(?:Figure|Fig\.|Table|Tab\.)\s*\d+", re.I)
+TERMINAL_RE = re.compile(r"[.!?\u3002\uff01\uff1f][\"')\]]?$")
+SUPERSCRIPT_MAP = str.maketrans("\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207b\u207a",
+                                "0123456789-+")
+
+
+def _is_boilerplate(text: str) -> bool:
+    """Footnotes, licence/copyright lines, affiliations and contact lines."""
+    return bool(BOILERPLATE_RE.search(norm_space(text)))
+
+
+def _is_tabular_line(text: str) -> bool:
+    """A recovered table row: numbers dominate, or many numbers with few words."""
+    tokens = norm_space(text).split()
+    if len(tokens) < 2:
+        return False
+    numeric = sum(1 for token in tokens if re.fullmatch(r"[\(\)\[\]\d.,;:%\u00d7\u00b7+\-\u2212\u2013/=<>^_|]+", token))
+    words = sum(1 for token in tokens if re.search(r"[A-Za-z\u4e00-\u9fff]{2,}", token))
+    if numeric == 0:
+        return False
+    if len(tokens) >= 10 and words >= 6:
+        return False
+    return numeric / float(len(tokens)) >= 0.30 or (numeric >= 3 and words <= 3)
+
+
 def _body_size(pages: List[Dict[str, Any]]) -> float:
     weights: Dict[float, int] = {}
     for page in pages:
@@ -405,7 +436,8 @@ def _ordered_lines(page: Dict[str, Any], body: float) -> List[Dict[str, Any]]:
     return ordered
 
 
-def _join_lines(parts: List[str]) -> str:
+def _join_lines(parts: List[str], vocab: Optional[set] = None) -> str:
+    """Join wrapped lines; a hyphenated break is kept unless the joined word exists."""
     out = ""
     for part in parts:
         part = norm_space(part)
@@ -414,7 +446,13 @@ def _join_lines(parts: List[str]) -> str:
         if not out:
             out = part
         elif out.endswith("-") and part[:1].islower() and "-" not in part[:2]:
-            out = out[:-1] + part
+            left = out[:-1].rsplit(" ", 1)[-1]
+            right = part.split()[0] if part.split() else ""
+            joined = (left + right).lower()
+            if vocab is None or joined in vocab:
+                out = out[:-1] + part
+            else:
+                out = out + part
         else:
             out = out + " " + part
     return norm_space(out)
@@ -462,31 +500,20 @@ def _front_matter(ordered: List[Dict[str, Any]], body: float) -> Tuple[List[Dict
 
 def _is_heading_line(line: Dict[str, Any], body: float, base_x0: float, col_width: float) -> bool:
     text = norm_space(line["text"])
-    if not text or len(text) > 160:
+    if not text or len(text) > 120:
         return False
     words = text.split()
-    if len(words) > 18:
+    if len(words) > 12:
         return False
-    low = text.lower().rstrip(":")
-    low = re.sub(r"^\d+(?:\.\d+)*\.?\s+", "", low)
+    low = text.lower().rstrip(" .:")
     if low in KNOWN_TOP and len(words) <= 8:
         return True
     match = SECTION_NUM_RE.match(text)
-    if match and len(words) <= 16 and line["size"] >= body * 0.95 and not text.endswith((".", ",", ";")):
+    if match and not text.endswith((".", ",", ";")):
         first = match.group(1).split(".")[0]
         if first.isdigit() and int(first) >= 1 and ":" not in text:
             return True
-    if re.match(r"^(?:appendix|appendices)\b", text, re.I) and len(words) <= 12 and not text.endswith("."):
-        return True
-    flush = base_x0 <= 0 or line["x0"] <= base_x0 + 0.9 * body
-    narrow = col_width <= 0 or (line["x1"] - line["x0"]) < 0.78 * col_width
-    if text.isupper() and 1 <= len(words) <= 10 and flush and line["size"] >= body * 0.95 \
-            and not re.search(r"\d\.\d", text):
-        return True
-    if line["size"] >= body * 1.14 and flush and len(words) <= 18 and not text.endswith((".", ",", ";", "-")):
-        return True
-    if line["bold"] and flush and narrow and line["size"] >= body * 0.95 and len(text) <= 70 \
-            and len(words) <= 12 and not text.endswith((".", ",", ";", ":", "-")):
+    if re.match(r"^(?:appendix|appendices)\b", text, re.I) and not text.endswith("."):
         return True
     return False
 
@@ -500,6 +527,13 @@ def _level_of(text: str, size: float, body: float) -> int:
 
 def _assemble(pages: List[Dict[str, Any]]) -> Dict[str, Any]:
     body = _body_size(pages)
+    vocab = set()
+    for page in pages:
+        for line in page["lines"]:
+            for word in re.findall(r"[A-Za-z][A-Za-z'\-]*", line["text"]):
+                vocab.add(word.lower())
+    stats = {"excluded_boilerplate_lines": 0, "dropped_captions": 0, "table_lines": 0,
+             "table_blocks": [], "truncated_tail_blocks": 0}
     blocks: List[Dict[str, Any]] = []
     raw_sections: List[Dict[str, Any]] = []
     metadata: Dict[str, Any] = {"title": "", "authors": [], "abstract": "", "abstract_locator": "",
@@ -527,6 +561,9 @@ def _assemble(pages: List[Dict[str, Any]]) -> Dict[str, Any]:
             if line["y1"] < 0.05 * page_height or line["y0"] > 0.95 * page_height:
                 continue
             kept.append(line)
+        if page_index == 0:
+            ordered = [line for line in kept if line["y0"] <= 0.78 * (page.get("height") or 792.0)]
+            kept = ordered
         ordered = kept
         usable = [line for line in ordered if len(line["text"]) > 8]
         base_x0 = min((line["x0"] for line in usable), default=0.0)
@@ -535,11 +572,15 @@ def _assemble(pages: List[Dict[str, Any]]) -> Dict[str, Any]:
         title_ids = {id(line) for line in titles}
         front_ids = {id(line) for line in fronts}
         for line in titles:
-            if not line["text"].endswith((".", "!", "?")):
+            if not line["text"].endswith((".", "!", "?")) and not _is_boilerplate(line["text"]):
                 title_parts.append(line["text"])
         for line in fronts:
-            if not AFFILIATION_RE.search(line["text"]) and len(line["text"]) < 160:
-                author_lines.append(line["text"])
+            candidate = norm_space(line["text"])
+            if (len(candidate) > 120 or len(candidate.split()) > 14
+                    or re.search(r"(?i)\b(the|this|these|permission|reproduce|figures|paper|works)\b", candidate)
+                    or _is_boilerplate(candidate)):
+                continue
+            author_lines.append(candidate)
         block_lines: List[Dict[str, Any]] = []
         previous: Optional[Dict[str, Any]] = None
 
@@ -547,7 +588,7 @@ def _assemble(pages: List[Dict[str, Any]]) -> Dict[str, Any]:
             nonlocal block_lines
             if not block_lines:
                 return
-            text = _join_lines([item["text"] for item in block_lines])
+            text = _join_lines([item["text"] for item in block_lines], vocab)
             bbox = [round(min(item["x0"] for item in block_lines), 2), round(min(item["y0"] for item in block_lines), 2),
                     round(max(item["x1"] for item in block_lines), 2), round(max(item["y1"] for item in block_lines), 2)]
             column = block_lines[0].get("column", 0)
@@ -562,15 +603,31 @@ def _assemble(pages: List[Dict[str, Any]]) -> Dict[str, Any]:
             if current is not None:
                 current["paragraphs"].append({"text": text, "locator": block["locator"], "page": page["number"]})
 
+        table_region = False
         for line in ordered:
             if id(line) in title_ids or id(line) in front_ids:
                 continue
             text = line["text"]
-            if re.match(r"^(?:Figure|Fig\.|Table|Tab\.)\s*\d+", text, re.I):
+            bottom_margin = line["y0"] > 0.86 * page_height
+            if _is_boilerplate(text) or (bottom_margin and re.match(r"^[\*\u2020\u2021\d]", text)
+                                         and len(text) < 400):
                 flush_block()
+                stats["excluded_boilerplate_lines"] += 1
+                table_region = False
+                previous = line
                 continue
-            if _is_heading_line(line, body, base_x0, col_width):
+            caption_here = bool(CAPTION_RE.match(text)) or bool(
+                re.search(r"(?i)\b(?:Table|Figure)\s*\d+\s*[:.]", text) and len(text) < 300)
+            if caption_here:
                 flush_block()
+                stats["dropped_captions"] += 1
+                table_region = True
+                previous = line
+                continue
+            heading = _is_heading_line(line, body, base_x0, col_width)
+            if heading:
+                flush_block()
+                table_region = False
                 block_id = len([b for b in blocks if b["page"] == page["number"]]) + 1
                 locator = "p%d:b%d" % (page["number"], block_id)
                 blocks.append({"locator": locator, "page": page["number"], "block": block_id,
@@ -584,6 +641,26 @@ def _assemble(pages: List[Dict[str, Any]]) -> Dict[str, Any]:
                 raw_sections.append(current)
                 previous = line
                 continue
+            prose_resets_table = bool(table_region and len(text) > 120 and text[:1].isupper()
+                                      and TERMINAL_RE.search(text))
+            if table_region and prose_resets_table:
+                table_region = False
+            if table_region or _is_tabular_line(text):
+                flush_block()
+                block_id = len([b for b in blocks if b["page"] == page["number"]]) + 1
+                block = {"locator": "p%d:b%d" % (page["number"], block_id), "page": page["number"],
+                         "block": block_id, "kind": "table", "text": text,
+                         "bbox": [round(line["x0"], 2), round(line["y0"], 2), round(line["x1"], 2),
+                                  round(line["y1"], 2)],
+                         "column": line.get("column", 0), "size": line["size"]}
+                blocks.append(block)
+                stats["table_lines"] += 1
+                stats["table_blocks"].append(block["locator"])
+                previous = line
+                if TERMINAL_RE.search(text) and len(text) > 60:
+                    table_region = False
+                continue
+            table_region = False
             if previous is not None:
                 same_column = previous.get("column", 0) == line.get("column", 0)
                 gap = line["y0"] - previous["y1"]
@@ -600,14 +677,43 @@ def _assemble(pages: List[Dict[str, Any]]) -> Dict[str, Any]:
         metadata["title"] = _join_lines(title_parts)
     if author_lines:
         joined = " ".join(author_lines)
-        metadata["authors"] = [part.strip() for part in re.split(r",|\band\b|;", joined) if part.strip()][:12]
+        names: List[str] = []
+        skip = {"google", "brain", "language", "research", "university", "department", "institute",
+                "inc", "corp", "deepmind", "ai", "team", "abstract", "introduction", "toronto",
+                "berkeley", "stanford", "cambridge", "oxford", "mit", "cmu", "nyu", "seattle",
+                "redmond", "london", "york", "mountain", "view", "park", "allen", "ai2", "meta",
+                "microsoft", "amazon", "nvidia", "intel", "ibm", "ltd", "gmbh", "laboratory",
+                "centre", "center", "academy", "college", "school"}
+        for chunk in re.split(r"[\u2217\u2020\u2021\n]", joined):
+            words = [word.strip(" ,;:()") for word in chunk.split() if word.strip(" ,;:()")]
+            words = [word for word in words if word.lower().strip(".") not in skip]
+            index = 0
+            while index < len(words) - 1:
+                left, right = words[index], words[index + 1]
+                third = words[index + 2] if index + 2 < len(words) else ""
+                if (left[:1].isupper() and not left.endswith(".") and re.fullmatch(r"[A-Z]\.", right)
+                        and third[:1].isupper()):
+                    candidate = "%s %s %s" % (left, right, third)
+                    if candidate not in names:
+                        names.append(candidate)
+                    index += 3
+                elif left[:1].isupper() and right[:1].isupper() and not left.endswith("."):
+                    candidate = "%s %s" % (left, right)
+                    if candidate not in names:
+                        names.append(candidate)
+                    index += 2
+                else:
+                    index += 1
+        metadata["authors"] = names[:12]
     for section in raw_sections:
         if norm_space(section["title"]).lower() in ("abstract", "summary", "摘要"):
             metadata["abstract"] = " ".join(part["text"] for part in section["paragraphs"])
             metadata["abstract_locator"] = (section["paragraphs"][0]["locator"] if section["paragraphs"]
                                             else section["locator"])
             break
-    return {"blocks": blocks, "sections": raw_sections, "metadata": metadata, "warnings": []}
+    metadata["authors"] = [line for line in metadata.get("authors", []) if line][:12]
+    return {"blocks": blocks, "sections": raw_sections, "metadata": metadata, "warnings": [],
+            "stats": stats}
 
 
 def _looks_like_text_heading(line: str) -> Tuple[bool, str, int]:

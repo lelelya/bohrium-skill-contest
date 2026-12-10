@@ -5,10 +5,11 @@
     python3 validate_result.py --case /input/case.json \
         --result /app/output/result.json --parse /app/work/parse
 
-Checks contract coverage, declared types, case_id, locator syntax, locator
-existence in evidence.json, and that every text carrying a locator is a verbatim
-(normalized) substring of that block. Exits 0 when there are no violations,
-2 otherwise. Warnings never fail the run.
+Checks contract coverage, declared types, case_id, top-level/submission_meta
+status consistency, locator syntax, locator existence in evidence.json, and that
+every text carrying a locator is a verbatim (normalized) substring of that block.
+Exits 0 only when there are no violations **and** no required contract field is
+empty; exits 2 otherwise (missing fields are listed explicitly).
 """
 from __future__ import annotations
 
@@ -16,6 +17,8 @@ import argparse
 import json
 import os
 import sys
+
+sys.dont_write_bytecode = True
 from typing import Any, Dict, List, Optional
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -64,10 +67,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         if cov:
             print("coverage: %s/%s fields non-null (required missing: %s)" % (
                 cov.get("non_null"), cov.get("contract_fields"), cov.get("required_missing")))
+            for field in cov.get("required_missing") or []:
+                print("  MISSING required field: %s" % field)
+        consistency = report.get("top_level_status") == report.get("status")
+        print("status: top-level=%r submission_meta=%r consistent=%s" % (
+            report.get("top_level_status"), report.get("status"), consistency))
         anchors = report.get("anchors") or {}
         if anchors:
-            print("anchors: %s/%s verbatim, %s locators" % (
-                anchors.get("ok"), anchors.get("checked"), anchors.get("locators")))
+            print("anchors: %s/%s verbatim, %s locators, %s mismatch(es)" % (
+                anchors.get("ok"), anchors.get("checked"), anchors.get("locators"),
+                len(anchors.get("mismatches") or [])))
     return 0 if report.get("ok") else 2
 
 

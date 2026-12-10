@@ -6,9 +6,11 @@
 
 It generates a small two-page PDF (two columns, a 5x3 booktabs table, a numbered
 equation, a vector figure, headers/footers, references), parses it, builds
-result.json from `case.example.json`, shows the "unfilled field -> patch" step
-for the case question, and finishes with the validator.  Nothing here is a
-formal evaluation case.
+result.json from `case.example.json`, and validates it. The case question is
+answered **deterministically** from the parsed table (no hand-written patch),
+and the demo checks that the answer carries a locator and a verbatim excerpt.
+
+Nothing here is a formal evaluation case.
 """
 from __future__ import annotations
 
@@ -17,6 +19,8 @@ import os
 import shutil
 import subprocess
 import sys
+
+sys.dont_write_bytecode = True
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,55 +41,40 @@ def main() -> int:
     case = os.path.join(tmp, "case.json")
     parse_dir = os.path.join(tmp, "parse")
     out_dir = os.path.join(tmp, "output")
-    result = os.path.join(out_dir, "result.json")
+    result_path = os.path.join(out_dir, "result.json")
     shutil.copyfile(CASE_EXAMPLE, case)
     for cmd in (
         [sys.executable, MAKE_DEMO, "--out", demo, "--expected", os.path.join(tmp, "expected.json")],
         [sys.executable, os.path.join(SCRIPTS, "parse_pdf.py"), "--case", case,
          "--input-dir", tmp, "--out", parse_dir],
         [sys.executable, os.path.join(SCRIPTS, "make_result.py"), "--case", case,
-         "--parse", parse_dir, "--out", result],
+         "--parse", parse_dir, "--out", result_path],
     ):
         proc = run(cmd, capture_output=True)
         if proc.returncode not in (0, 2):
             print(proc.stdout)
             print(proc.stderr, file=sys.stderr)
             return proc.returncode
-    with open(os.path.join(out_dir, "contract_report.json"), "r", encoding="utf-8") as fh:
-        report = json.load(fh)
-    print("\ncontract:", report["contract_shape"], "| filled %s/%s" % (report["n_filled"], report["n_fields"]),
-          "| unfilled:", report["unfilled"])
-
-    # the case-specific question is intentionally not derivable by the parser;
-    # the agent answers it from the table (with the table's locator) and re-runs.
-    pack_path = os.path.join(parse_dir, "parse_pack.json")
-    with open(pack_path, "r", encoding="utf-8") as fh:
-        pack = json.load(fh)
-    table_locator = ""
-    for block in pack.get("blocks") or []:
-        if block.get("kind") == "table" and "Alpha" in (block.get("text") or ""):
-            table_locator = block["locator"]
-            break
-    patch = {"answers": [{"question": "Which model has the highest Accuracy in Table 1?",
-                          "answer": "Alpha", "locator": table_locator or "p2:b4"}]}
-    patch_path = os.path.join(tmp, "patch.json")
-    with open(patch_path, "w", encoding="utf-8") as fh:
-        json.dump(patch, fh, ensure_ascii=False, indent=2)
-    print("\nagent patch:", json.dumps(patch, ensure_ascii=False))
-    proc = run([sys.executable, os.path.join(SCRIPTS, "make_result.py"), "--case", case,
-                "--parse", parse_dir, "--out", result, "--patch", patch_path],
-               capture_output=True)
-    print(proc.stdout.strip())
+    with open(result_path, "r", encoding="utf-8") as fh:
+        result = json.load(fh)
+    print("\nstatus:", result.get("status"),
+          "| meta:", (result.get("submission_meta") or {}).get("status"),
+          "| answers:", json.dumps(result.get("answers"), ensure_ascii=False))
     val = run([sys.executable, os.path.join(SCRIPTS, "validate_result.py"), "--case", case,
-               "--result", result, "--parse", parse_dir, "--json"], capture_output=True)
+               "--result", result_path, "--parse", parse_dir, "--json"], capture_output=True)
     report = json.loads(val.stdout)
+    answers = result.get("answers") or []
+    answer_ok = bool(answers) and all(a.get("locator") and a.get("excerpt") for a in answers)
+    status_ok = result.get("status") == (result.get("submission_meta") or {}).get("status")
     print("\nvalidation: violations=%d warnings=%d anchors=%s/%s status=%s" % (
         len(report.get("violations") or []), len(report.get("warnings") or []),
         (report.get("anchors") or {}).get("ok"), (report.get("anchors") or {}).get("checked"),
         report.get("status")))
-    print("result.json:", result)
+    print("answer checks: answers=%s locator+excerpt=%s status_consistent=%s" % (
+        bool(answers), answer_ok, status_ok))
+    print("result.json:", result_path)
     print("example output (synthetic):", os.path.join(HERE, "result.example.json"))
-    return 0 if report.get("ok") and report.get("status") == "complete" else 1
+    return 0 if (report.get("ok") and report.get("status") == "complete" and answer_ok and status_ok) else 1
 
 
 if __name__ == "__main__":

@@ -24,6 +24,8 @@ import argparse
 import json
 import os
 import sys
+
+sys.dont_write_bytecode = True
 import time
 import traceback
 from typing import Any, Dict, List, Optional

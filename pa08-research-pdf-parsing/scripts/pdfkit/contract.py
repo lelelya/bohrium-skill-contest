@@ -20,6 +20,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from . import qa as qa_engine
 from . import util
 
 META_KEY = "submission_meta"
@@ -202,6 +203,8 @@ _SYNONYMS = [
     (("charcount", "charactercount", "numchars"), "characters"),
     (("sections", "sectionlist", "chapters", "headings", "structure", "outline", "toc", "sectiontree"), "sections"),
     (("paragraphs", "paragraphlist", "paras"), "paragraphs"),
+    (("answers", "answer", "qa", "qas", "questionanswers", "questionanswer", "responses",
+      "questionsandanswers", "questions"), "answers"),
     (("text", "fulltext", "body", "content", "articletext", "plaintext", "rawtext", "fullcontent"), "full_text"),
     (("blocks", "elements", "layout", "contentblocks", "units"), "blocks"),
     (("tables", "tablelist", "tablesdata"), "tables"),
@@ -249,6 +252,9 @@ class Synthesizer:
         self.case_id = str(self.case.get("case_id") or self.case.get("id") or
                            self.pack.get("case_id") or "").strip()
         self.sources = self._sources()
+        self.extra_degradations: List[Dict[str, Any]] = []
+        self._answers: Optional[List[Dict[str, Any]]] = None
+        self._answers_done = False
 
     # ---- helpers ------------------------------------------------------ #
     def _sources(self) -> List[Dict[str, Any]]:
@@ -273,6 +279,16 @@ class Synthesizer:
                 parts.append("\n\n## Page %s\n" % current)
             parts.append("[%s] %s" % (b.get("locator"), b.get("text", "")))
         return "\n".join(parts).strip()
+
+    def answers(self) -> Optional[List[Dict[str, Any]]]:
+        if not self._answers_done:
+            value, degradations = qa_engine.answer_questions(self.pack, self.case)
+            self._answers = value
+            for d in degradations:
+                if d not in self.extra_degradations:
+                    self.extra_degradations.append(d)
+            self._answers_done = True
+        return self._answers
 
     def pages(self) -> List[Dict[str, Any]]:
         sizes = self.doc.get("page_sizes") or []
@@ -360,6 +376,8 @@ class Synthesizer:
             return self.paragraphs() if ftype != "string" else self.full_text()
         if key == "full_text":
             return self.full_text() if ftype != "array" else self.paragraphs()
+        if key == "answers":
+            return self.answers()
         if key == "blocks":
             return self.blocks
         if key == "tables":
@@ -471,6 +489,10 @@ def _pick_item_value(item: Dict[str, Any], key: str) -> Any:
         "method": ["method", "technique"],
         "reliable": ["reliable", "confidence_ok"],
         "year": ["year"],
+        "question": ["question", "query", "q"],
+        "answer": ["answer", "response", "value"],
+        "excerpt": ["excerpt", "evidence", "quote", "snippet"],
+        "locator": ["locator", "location", "source", "ref"],
     }
     for alias in aliases.get(norm, []):
         if alias in item:
@@ -538,7 +560,7 @@ def build_result(case: Dict[str, Any], pack: Dict[str, Any], evidence: Dict[str,
                  requested_status: str = "") -> Tuple[Dict[str, Any], Dict[str, Any]]:
     contract = normalize_contract(case)
     syn = Synthesizer(pack, case, evidence)
-    status = str(pack.get("status") or "failed")
+    pack_status = str(pack.get("status") or "failed")
     values, sources, unfilled = synthesize(contract, syn)
     patched = []
     for path, value in _iter_patches(patch):
@@ -548,11 +570,34 @@ def build_result(case: Dict[str, Any], pack: Dict[str, Any], evidence: Dict[str,
         patched.append(path)
         if path in unfilled:
             unfilled.remove(path)
+    if any(p == "answers" or p.startswith("answers.") for p in patched):
+        # the agent supplied the answers explicitly; the auto-answer "no question
+        # text" note no longer applies (unanswered-question notes are kept)
+        syn.extra_degradations = [d for d in syn.extra_degradations
+                                  if d.get("kind") != "no_case_questions"]
     degradations = list(pack.get("degradations") or [])
+    degradations.extend(syn.extra_degradations)
+
+    missing_required = _missing_required(contract, values)
+    reported_fields = set()
     for path in unfilled:
         degradations.append({"kind": "contract_field_unfilled", "field": path,
                              "detail": "the parser could not map this field; see contract_report.json"})
-    final_status = _decide_status(status, unfilled, degradations, requested_status)
+        reported_fields.add(path)
+    for path in missing_required:
+        if path in reported_fields:
+            continue
+        degradations.append({"kind": "required_field_unfilled", "field": path,
+                             "detail": "required contract field is null/empty; result cannot be complete"})
+        reported_fields.add(path)
+
+    final_status = _decide_status(pack_status, missing_required, degradations, requested_status)
+    # one truth source: every declared status field and the top-level status are
+    # derived from the same computed value
+    for f in contract.fields:
+        if _canonical(f.name, f.description) == "status":
+            values[f.name] = final_status
+
     result: Dict[str, Any] = {}
     for f in contract.fields:
         result[f.name] = values.get(f.name)
@@ -564,6 +609,7 @@ def build_result(case: Dict[str, Any], pack: Dict[str, Any], evidence: Dict[str,
             result[key] = value
     case_id = syn.case_id
     result["case_id"] = case_id
+    result["status"] = final_status
     meta_key = META_KEY
     if any(f.name == META_KEY for f in contract.fields):
         meta_key = "_" + META_KEY
@@ -576,6 +622,7 @@ def build_result(case: Dict[str, Any], pack: Dict[str, Any], evidence: Dict[str,
             "shape": contract.raw_shape,
             "fields": [f.name for f in contract.fields],
             "unfilled": unfilled,
+            "required_missing": missing_required,
             "patched": patched,
             "warnings": contract.warnings,
         },
@@ -592,8 +639,43 @@ def build_result(case: Dict[str, Any], pack: Dict[str, Any], evidence: Dict[str,
             "source_pages": (pack.get("document") or {}).get("n_pages"),
         },
     }
-    report = _contract_report(contract, values, sources, unfilled, final_status, pack)
+    report = _contract_report(contract, values, sources, unfilled, missing_required, final_status, pack)
     return result, report
+
+
+def set_status(result: Dict[str, Any], status: str) -> None:
+    """Keep the top-level status and submission_meta.status identical."""
+    result["status"] = status
+    for key in (META_KEY, "_" + META_KEY):
+        meta = result.get(key)
+        if isinstance(meta, dict):
+            meta["status"] = status
+
+
+def _is_empty(value: Any) -> bool:
+    """A required value is missing only when it is null (or a blank string).
+
+    Empty arrays/objects are valid answers ("no tables", "no uncertainties") and
+    must not force a partial status; `null` from an unfillable field does.
+    """
+    if value is None:
+        return True
+    if isinstance(value, str) and not value.strip():
+        return True
+    return False
+
+
+def _missing_required(contract: Contract, values: Dict[str, Any]) -> List[str]:
+    missing: List[str] = []
+    for f in contract.fields:
+        value = values.get(f.name)
+        if f.required and _is_empty(value):
+            missing.append(f.name)
+        if isinstance(value, dict) and f.children:
+            for child in f.children:
+                if child.required and _is_empty(value.get(child.name)):
+                    missing.append(f.name + "." + child.name)
+    return missing
 
 
 def _iter_patches(patch: Any) -> Iterable[Tuple[str, Any]]:
@@ -628,12 +710,14 @@ def _apply_patch(values: Dict[str, Any], contract: Contract, path: str, value: A
     node[parts[-1]] = value
 
 
-def _decide_status(pack_status: str, unfilled: List[str], degradations: List[Dict[str, Any]],
-                   requested: str) -> str:
-    if pack_status == "failed" or not (degradations or unfilled):
-        base = "failed" if pack_status == "failed" else "complete"
-    else:
+def _decide_status(pack_status: str, missing_required: List[str],
+                   degradations: List[Dict[str, Any]], requested: str) -> str:
+    if pack_status == "failed":
+        base = "failed"
+    elif missing_required or degradations:
         base = "partial"
+    else:
+        base = "complete"
     if requested in ("complete", "partial", "failed"):
         if requested == "complete" and base != "complete":
             return base
@@ -645,32 +729,36 @@ def _decide_status(pack_status: str, unfilled: List[str], degradations: List[Dic
 
 
 def _contract_report(contract: Contract, values: Dict[str, Any], sources: Dict[str, str],
-                     unfilled: List[str], status: str, pack: Dict[str, Any]) -> Dict[str, Any]:
+                     unfilled: List[str], missing_required: List[str], status: str,
+                     pack: Dict[str, Any]) -> Dict[str, Any]:
     fields = []
     for f in contract.fields:
         value = values.get(f.name)
         preview = ""
-        if value is not None:
+        if not _is_empty(value):
             preview = json.dumps(value, ensure_ascii=False)[:300]
         fields.append({
             "name": f.name,
             "type": f.type,
             "required": f.required,
-            "filled": value is not None,
+            "filled": not _is_empty(value),
             "source": sources.get(f.name, ""),
             "preview": preview,
         })
+    filled = sum(1 for f in fields if f["filled"])
     return {
         "status": status,
         "contract_shape": contract.raw_shape,
         "n_fields": len(contract.fields),
-        "n_filled": len(contract.fields) - len(unfilled),
+        "n_filled": filled,
         "unfilled": unfilled,
+        "required_missing": missing_required,
         "fields": fields,
         "degradations": pack.get("degradations", []),
+        "status_consistent": True,
         "hint": ("If a field is unfilled, write a patch JSON {field_path: value} and rerun "
-                 "make_result.py --patch patch.json. Use a locator from outline.md for any "
-                 "answer that needs evidence."),
+                 "make_result.py --patch patch.json. Carry a locator and a verbatim excerpt "
+                 "for any answer that needs evidence; fields without evidence stay null."),
     }
 
 
@@ -691,30 +779,45 @@ def validate_result(result: Dict[str, Any], case: Dict[str, Any], evidence: Dict
     elif expected and case_id != expected:
         violations.append({"code": "case_id_mismatch", "detail": "%r != %r" % (case_id, expected)})
 
-    missing = []
+    missing: List[str] = []
     for f in contract.fields:
         if f.name not in result:
             violations.append({"code": "contract_field_absent", "detail": f.name})
             continue
-        if result[f.name] is None and f.required:
+        if f.required and _is_empty(result.get(f.name)):
             missing.append(f.name)
-        if result[f.name] is not None:
+        value = result.get(f.name)
+        if value is not None:
             declared = f.type
-            actual = _type_of(result[f.name])
+            actual = _type_of(value)
             if declared in ("string", "number", "integer", "boolean", "array", "object"):
                 ok = actual == declared or (declared == "integer" and actual == "number")
                 if not ok:
                     warnings.append({"code": "type_mismatch", "detail": "%s: declared %s, got %s"
                                      % (f.name, declared, actual)})
+        if isinstance(value, dict) and f.children:
+            for child in f.children:
+                if child.required and _is_empty(value.get(child.name)):
+                    missing.append(f.name + "." + child.name)
 
+    missing = sorted(set(missing))
     meta = result.get(META_KEY) or {}
     status = str(meta.get("status") or "")
+    top_status = str(result.get("status") or "")
     degradations = meta.get("degradations") or []
+    if not top_status:
+        violations.append({"code": "missing_top_level_status",
+                           "detail": "result.json has no top-level status field"})
+    elif top_status != status:
+        violations.append({"code": "status_mismatch",
+                           "detail": "top-level status=%r but submission_meta.status=%r" % (top_status, status)})
     if status == "complete" and degradations:
         violations.append({"code": "dishonest_status",
                            "detail": "status=complete but %d degradation(s) recorded" % len(degradations)})
     if status == "complete" and missing:
         violations.append({"code": "complete_with_missing_fields", "detail": str(missing)})
+    if missing and top_status == "complete":
+        violations.append({"code": "top_status_complete_with_missing", "detail": str(missing)})
     if status not in ("complete", "partial", "failed"):
         warnings.append({"code": "unknown_status", "detail": repr(status)})
 
@@ -722,23 +825,25 @@ def validate_result(result: Dict[str, Any], case: Dict[str, Any], evidence: Dict
     if not evidence:
         warnings.append({"code": "no_evidence", "detail": "evidence.json missing; anchoring skipped"})
     if anchors["checked"] and anchors["ok"] < anchors["checked"]:
-        ratio = anchors["ok"] / float(anchors["checked"])
-        if ratio < 1.0:
-            warnings.append({"code": "anchor_mismatch",
-                             "detail": "%d/%d anchored texts did not match the source verbatim"
-                                       % (anchors["checked"] - anchors["ok"], anchors["checked"])})
+        violations.append({"code": "anchor_mismatch",
+                           "detail": "%d/%d anchored texts did not match the source verbatim"
+                                     % (anchors["checked"] - anchors["ok"], anchors["checked"])})
+
     return {
-        "ok": not violations,
+        # required fields are a hard gate: a partial result with a required
+        # field empty is acceptable to keep, but not "valid" (exit code non-zero)
+        "ok": not violations and not missing,
         "violations": violations,
         "warnings": warnings,
         "coverage": {
             "contract_fields": len(contract.fields),
             "present": sum(1 for f in contract.fields if f.name in result),
-            "non_null": sum(1 for f in contract.fields if result.get(f.name) is not None),
+            "non_null": sum(1 for f in contract.fields if not _is_empty(result.get(f.name))),
             "required_missing": missing,
         },
         "anchors": anchors,
         "status": status,
+        "top_level_status": top_status,
     }
 
 
@@ -749,13 +854,14 @@ def _verify_anchors(result: Any, evidence: Dict[str, Any], warnings: List[Dict[s
     seen = set()
     mismatches: List[Dict[str, Any]] = []
 
-    def check_text(locator: str, text: Any, raw: bool = False) -> None:
+    def check_text(locator: str, field: str, text: Any, raw: bool = False) -> None:
         nonlocal checked, ok
         if not isinstance(text, str) or not text.strip() or not isinstance(locator, str):
             return
-        if locator in seen:
+        key = (locator, field, text[:120])
+        if key in seen:
             return
-        seen.add(locator)
+        seen.add(key)
         ev = evidence.get(locator) or {}
         source = (ev.get("text_raw") or ev.get("text") or "") if raw else (ev.get("text") or "")
         if not source:
@@ -768,7 +874,8 @@ def _verify_anchors(result: Any, evidence: Dict[str, Any], warnings: List[Dict[s
         elif b and b in a:
             ok += 1
         else:
-            mismatches.append({"locator": locator, "text": text[:160], "source": source[:160]})
+            mismatches.append({"locator": locator, "field": field,
+                               "text": text[:160], "source": source[:160]})
 
     def walk(node: Any, parent: Optional[Dict[str, Any]] = None) -> None:
         nonlocal locator_count
@@ -777,11 +884,15 @@ def _verify_anchors(result: Any, evidence: Dict[str, Any], warnings: List[Dict[s
             if isinstance(loc, str) and util.parse_locator(loc):
                 locator_count += 1
                 if isinstance(node.get("text_raw"), str):
-                    check_text(loc, node["text_raw"], raw=True)
+                    check_text(loc, "text_raw", node["text_raw"], raw=True)
+                elif isinstance(node.get("excerpt"), str) and node["excerpt"].strip():
+                    # an explicit excerpt is the evidence: a natural-language
+                    # answer is allowed as long as the excerpt is verbatim
+                    check_text(loc, "excerpt", node["excerpt"])
                 else:
-                    for key in ("text", "caption", "raw", "title", "excerpt", "answer", "value"):
+                    for key in ("text", "caption", "raw", "title", "answer", "value"):
                         if key in node and isinstance(node[key], str):
-                            check_text(loc, node[key])
+                            check_text(loc, key, node[key])
             for value in node.values():
                 walk(value, node)
         elif isinstance(node, list):
