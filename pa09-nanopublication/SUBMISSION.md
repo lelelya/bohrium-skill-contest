@@ -56,3 +56,7 @@ python3 scripts/nano.py selfcheck --case /input/case.json --work /app/work --out
 - 无网络、无外部 Key、无绝对路径；
 - 包内自证：`examples/synthetic_case.json` 可直接跑出 `examples/example_result.json`（虚构材料，标注 `synthetic`），不需要任何测试集；
 - GitHub 公开作品链接：**本包暂未包含 `GITHUB_URL.txt`**（作品尚未公开发布）；发布后需在包根放入该文件，第一行为仓库/目录链接，第二行可写本次提交内的相对路径。
+
+## 关于示例文件后缀
+
+`examples/*.txt` 中存放的是**逐行 JSON（JSONL）**内容。提交包只接受平台允许的资源类型，`.jsonl` 会被预检拒绝，因此示意文件改用 `.txt` 后缀，内容格式不变（一行一个 JSON 对象）。

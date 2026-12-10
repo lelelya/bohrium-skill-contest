@@ -1,0 +1,49 @@
+Synthetic material for the pa01 skill demo. This text is invented for testing; it
+describes a fictional sensor array and must not be cited or treated as real data.
+
+Counting Events on a Low-Power Sensor Array
+
+Abstract
+
+We present a low-power sensor array that counts pulses on twelve independent
+channels. The array keeps a per-channel counter d_i and reports a duty cycle of
+12.5% at a sampling rate of 400 Hz. Compared with the previous analogue design [7],
+the array reduces idle power by 38% while preserving the same event ordering. All
+measurements in this note come from a synthetic bench, not from a physical device.
+
+1 Device Design
+
+Each channel feeds a comparator whose threshold is set by a weighted sum of the
+two neighbouring channels. We write the threshold as t_j = 2 c_j + c_{j+1} and
+reset the counter whenever the comparator toggles twice within one sampling window.
+The design keeps the number of active comparators at eight, which is the smallest
+value for which the ordering experiment [7] stayed stable.
+
+Figure 1: Block diagram of the four-stage sensor array. The shaded stage is the
+only one that keeps state between samples.
+
+2 Evaluation
+
+We ran the array for six hours on a synthetic bench and logged 1,024 events per
+channel. The measured idle power was 4.2 mW, below the 6.0 mW budget. Table 1
+lists the per-stage power split; the fourth stage dominates because it holds the
+only persistent counter.
+
+Table 1: Idle power per stage, in milliwatts.
+| Stage | Idle power | Share |
+| --- | --- | --- |
+| 1 | 0.9 | 21% |
+| 2 | 1.1 | 26% |
+| 3 | 0.8 | 19% |
+| 4 | 1.4 | 33% |
+
+3 Limitations
+
+The ordering claim holds only for the synthetic bench; we did not test the array
+on a physical device, and we did not measure temperature drift. The 38% power
+reduction is therefore a bench figure, not a field result.
+
+References
+
+[7] A. Example and B. Placeholder. Ordering guarantees for sampled comparator
+arrays. Journal of Synthetic Instruments, 2019.

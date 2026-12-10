@@ -11,6 +11,7 @@ text and runs offline with the Python standard library unless a directory says o
 |---|---|---|---|
 | [`pa08-research-pdf-parsing/`](pa08-research-pdf-parsing/) | 文献文档解析 (Reading 01 · Research PDF Parsing) | `product-arena-08-3027d350` | Parses a real research PDF into structured, page-addressable results: reading order across columns, header/footer removal, tables with cell ownership, formula/character fidelity, `p<page>:b<block>` locators, and honest degradation when a page cannot be read. |
 | [`pa09-nanopublication/`](pa09-nanopublication/) | Nanopublication (Reading 14) | `product-arena-09-0e8befd4` | Splits paper text into individual checkable assertions, binds each to a minimal verbatim evidence span with a locator, and exports a machine-readable structure that validates against the Skill's own JSON Schema. |
+| [`pa01-research-paper-translation/`](pa01-research-paper-translation/) | 文献翻译 (Reading 03 · Research Paper Translation) | `product-arena-01-5a9928c1` | Turns translation into a checkable structure: paragraph blocks with `p<page>:b<block>` locators, a locked glossary injected per batch, placeholder protection for citations/formulas/numbers with three independent post-hoc audits, and a contract-driven bilingual output that degrades honestly. |
 
 ## Conventions used by both Skills
 

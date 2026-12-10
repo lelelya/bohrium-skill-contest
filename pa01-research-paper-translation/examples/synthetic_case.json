@@ -1,0 +1,15 @@
+{
+  "case_id": "synthetic-example-001",
+  "synthetic": true,
+  "task": "把材料翻译成简体中文，输出段落级双语对照、术语表与核验记录。",
+  "material": "synthetic_source.txt",
+  "output_contract": {
+    "fields": [
+      {"name": "bilingual_paragraphs", "type": "array", "required": true,
+       "description": "paragraph-level source/target pairs with locators"},
+      {"name": "terminology_table", "type": "array", "required": true},
+      {"name": "quality_checks", "type": "object", "required": true},
+      {"name": "review_items", "type": "array", "required": true}
+    ]
+  }
+}

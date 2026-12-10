@@ -1,0 +1,12 @@
+{
+  "_comment": "Extra contract-field synonyms per canonical payload. The skill already knows the names in SKILL.md; add case-specific spellings here without touching code. Keys must be canonical keys of tlcontract.ALIASES.",
+  "bilingual": ["dual_text", "zh_en_pairs", "translation_pairs", "aligned_blocks", "段落对照", "逐段对照"],
+  "translation": ["translated_content", "output_text", "译文正文"],
+  "glossary": ["glossary_entries_table", "terminology_list", "term_dictionary", "术语对照", "词汇表"],
+  "verification": ["check_report", "qa", "quality_assessment", "核验记录", "检查记录"],
+  "needs_review": ["to_review", "review_list", "pending_review", "复核清单"],
+  "summary": ["run_statistics", "metrics", "执行统计"],
+  "method": ["procedure", "workflow_description", "处理流程"],
+  "source": ["input_document", "material_info", "材料信息"],
+  "locators": ["block_ids", "segment_ids", "段落编号"]
+}

@@ -1,0 +1,10 @@
+{
+  "target_language": "Simplified Chinese (zh-CN)",
+  "terms": [
+    {"source": "sensor array", "target": "传感器阵列", "keep_english": false, "basis": "领域通用译名"},
+    {"source": "comparator", "target": "比较器", "keep_english": false, "basis": "电路模块的标准译名"},
+    {"source": "duty cycle", "target": "占空比", "keep_english": false, "basis": "电子工程的固定术语"},
+    {"source": "idle power", "target": "空闲功耗", "keep_english": false, "basis": "与 active power 区分的常用译法"},
+    {"source": "synthetic bench", "target": "合成测试台", "keep_english": false, "basis": "材料明确说明是合成数据，译名需保留“合成”"}
+  ]
+}
