@@ -467,7 +467,155 @@ BACKENDS = [
     ("pdfplumber", _blocks_from_pdfplumber),
     ("pypdf", _blocks_from_pypdf),
     ("pdftotext", _blocks_from_pdftotext),
+    ("minipdf", lambda path: _blocks_from_minipdf(path)),
 ]
+
+
+# --------------------------------------------------------------------------- #
+# minipdf backend (standard library; last resort)
+# --------------------------------------------------------------------------- #
+def _join_line_runs(runs: list) -> tuple[str, float]:
+    """Concatenate a line's runs, inserting a space only where the visual gap asks for one.
+
+    Calibration (measured on a real arXiv PDF): intra-word gaps are 0–0.9 pt (often exactly 0,
+    or negative from kerning), word spaces cluster at 1.9–2.7 pt for a 10 pt font.  A threshold
+    of max(1.5, 0.14*size) separates the two clusters; negative gaps mean the runs overlap and
+    must never introduce a space.
+    """
+    parts: list[str] = []
+    prev = None
+    for run in sorted(runs, key=lambda r: (r.x0, r.seq)):
+        text = run.text or ""
+        if not text.strip():
+            prev = run if text.endswith(" ") else prev
+            continue
+        if prev is not None:
+            gap = run.x0 - prev.x1
+            size = max(6.0, min(float(getattr(run, "size", 10.0) or 10.0),
+                                float(getattr(prev, "size", 10.0) or 10.0)))
+            threshold = max(1.5, 0.14 * size)
+            if gap > threshold and not parts[-1].endswith(" "):
+                parts.append(" ")
+        parts.append(text)
+        prev = run
+    return "".join(parts).strip(), max((getattr(r, "size", 0.0) or 0.0) for r in runs) if runs else 0.0
+
+
+def _runs_to_lines(runs: list) -> list[dict]:
+    groups: list[list] = []
+    for run in sorted(runs, key=lambda r: ((r.y0 + r.y1) / 2.0, r.x0)):
+        centre = (run.y0 + run.y1) / 2.0
+        size = max(6.0, float(getattr(run, "size", 10.0) or 10.0))
+        placed = False
+        for group in reversed(groups[-6:]):
+            ref = (group[0].y0 + group[0].y1) / 2.0
+            if abs(centre - ref) <= 0.45 * size:
+                group.append(run)
+                placed = True
+                break
+        if not placed:
+            groups.append([run])
+    lines = []
+    for group in groups:
+        text, size = _join_line_runs(group)
+        if not text:
+            continue
+        lines.append({
+            "text": text,
+            "x0": min(r.x0 for r in group), "x1": max(r.x1 for r in group),
+            "y0": min(r.y0 for r in group), "y1": max(r.y1 for r in group),
+            "size": size,
+            "bold": any(int(getattr(r, "flags", 0) or 0) & 1 for r in group),
+        })
+    lines.sort(key=lambda line: (round(line["y0"], 1), line["x0"]))
+    return lines
+
+
+def _lines_to_blocks(lines: list[dict], page_width: float) -> list[dict]:
+    """Group lines into paragraph blocks. Two-column pages are grouped per column."""
+    if not lines:
+        return []
+    widths = sorted(line["x1"] - line["x0"] for line in lines)
+    median_width = widths[len(widths) // 2] if widths else 0.0
+    heights = sorted(max(1.0, line["y1"] - line["y0"]) for line in lines)
+    median_height = heights[len(heights) // 2] if heights else 10.0
+
+    def column_of(line: dict) -> int:
+        if not page_width or page_width <= 1.0:
+            return 0
+        mid = page_width / 2.0
+        return 0 if (line["x0"] + line["x1"]) / 2.0 <= mid else 1
+
+    columns: dict[int, list[dict]] = {}
+    for line in lines:
+        columns.setdefault(column_of(line), []).append(line)
+
+    blocks: list[dict] = []
+    for column in sorted(columns):
+        col_lines = sorted(columns[column], key=lambda line: (round(line["y0"], 1), line["x0"]))
+        current: list[dict] = []
+
+        def flush() -> None:
+            if not current:
+                return
+            text = "\n".join(line["text"] for line in current)
+            blocks.append({
+                "x0": min(line["x0"] for line in current), "y0": min(line["y0"] for line in current),
+                "x1": max(line["x1"] for line in current), "y1": max(line["y1"] for line in current),
+                "text": text,
+                "block_type": 0,
+                "norm": {},
+                "font_size": max(line["size"] for line in current),
+                "bold": any(line["bold"] for line in current),
+                "column": column,
+            })
+            current.clear()
+
+        for line in col_lines:
+            if not current:
+                current.append(line)
+                continue
+            previous = current[-1]
+            gap = line["y0"] - previous["y1"]
+            sizes = sorted(item["size"] for item in lines)
+            page_median = sizes[len(sizes) // 2] if sizes else line["size"]
+            heading_line = line["size"] >= page_median + 1.0 and len(line["text"].split()) <= 12
+            previous_heading = previous["size"] >= page_median + 1.0 and len(previous["text"].split()) <= 12
+            previous_short = (previous["x1"] - previous["x0"]) < 0.78 * max(median_width, 1.0)
+            sentence_end = bool(re.search(r"[.!?][\"'”’)\]]?$", previous["text"]))
+            if previous_heading or heading_line or gap > 1.55 * median_height \
+                    or (previous_short and sentence_end and gap > 0.35 * median_height):
+                flush()
+            current.append(line)
+        flush()
+    return blocks
+
+
+def _blocks_from_minipdf(path: str) -> dict:
+    """Standard-library fallback. Imported lazily so plain-text cases never touch it."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import pdfmini  # noqa: F401  (vendored copy of the pa06 minipdf parser)
+
+    document = pdfmini.parse_document(path)
+    pages = []
+    for page in document.pages:
+        runs = [run for run in page.runs if (run.text or "").strip()]
+        lines = _runs_to_lines(runs)
+        blocks = _lines_to_blocks(lines, float(page.width or 1.0))
+        pages.append({
+            "page": page.number,
+            "width": float(page.width or 1.0),
+            "blocks": blocks,
+            "images": [[round(float(i.x0), 1), round(float(i.y0), 1), round(float(i.x1), 1),
+                        round(float(i.y1), 1)] for i in (page.images or [])],
+            "median_size": (lambda values: values[len(values) // 2] if values else 0.0)(
+                sorted(float(r.size or 0.0) for r in runs)[:]),
+        })
+    if not pages:
+        raise RuntimeError("minipdf found no page objects")
+    return {"pages": pages, "meta": dict(document.metadata or {}), "backend": "minipdf"}
 
 
 @contextlib.contextmanager
@@ -499,12 +647,15 @@ def extract_pdf(path: str, backend_notes: list[dict]) -> dict:
     """Probe backends in order; the first one that yields a usable text layer wins."""
     best: dict | None = None
     best_chars = -1
+    errors: list[str] = []
     for name, fn in BACKENDS:
         try:
             with _quiet_stderr():
                 result = fn(path)
         except Exception as exc:  # noqa: BLE001 - a backend failing is expected
-            backend_notes.append({"backend": name, "ok": False, "error": f"{type(exc).__name__}: {exc}"[:240]})
+            note = {"backend": name, "ok": False, "error": f"{type(exc).__name__}: {exc}"[:240]}
+            backend_notes.append(note)
+            errors.append(f"{name}: {type(exc).__name__}: {exc}"[:160])
             continue
         n_blocks = sum(len(p["blocks"]) for p in result["pages"])
         n_chars = sum(len(b["text"]) for p in result["pages"] for b in p["blocks"])
@@ -515,9 +666,10 @@ def extract_pdf(path: str, backend_notes: list[dict]) -> dict:
         if n_chars >= 200:
             return result
     if best is not None:
-        best["text_layer"] = "absent" if best_chars < 200 else "present"
+        best["text_layer"] = "present" if best_chars >= 200 else "absent"
         return best
-    return {"pages": [], "meta": {}, "backend": "none", "text_layer": "absent"}
+    return {"pages": [], "meta": {}, "backend": "none", "text_layer": "unreadable",
+            "backend_errors": errors}
 
 
 # --------------------------------------------------------------------------- #
@@ -899,11 +1051,19 @@ def build_document(materials: list[dict], backend_notes: list[dict] | None = Non
     # document level signals used by honest degradation
     total_chars = sum(len(b["text"]) for b in doc["blocks"])
     doc["total_chars"] = total_chars
+    doc["backend_errors"] = extracted.get("backend_errors") or []
     if doc["material"]["material_kind"] == "pdf":
-        if total_chars < 200:
+        if extracted.get("text_layer") == "unreadable":
+            doc["text_layer"] = "unreadable"
+            reasons = "; ".join(doc["backend_errors"][:5]) or "no backend produced page objects"
+            doc["warnings"].append(
+                "no available PDF backend could read the material (" + reasons + ")"
+            )
+        elif total_chars < 200:
             doc["text_layer"] = "absent"
             doc["warnings"].append(
-                "PDF opened but yielded almost no text: scanned image or vector-outlined text"
+                "the PDF opened but yielded almost no text: scanned image, vector-outlined text, "
+                "or a font whose encoding has no Unicode mapping (ToUnicode)"
             )
         else:
             doc["text_layer"] = "present"
@@ -1113,6 +1273,25 @@ def _titlecase_stop(candidate: str) -> bool:
     return any(word in AFFILIATION_STOP for word in low_words)
 
 
+def _permissive_names(text: str) -> list[str]:
+    """Every name-shaped token before the first affiliation marker (used for gap detection)."""
+    cut = len(text)
+    marker = AFFILIATION_RE.search(text)
+    if marker:
+        cut = marker.start()
+    head = text[:cut]
+    names = []
+    for part in re.split(r",|;| and | & ", head):
+        candidate = re.sub(r"[{}]", "", part.strip(" .*†‡§¶1234567890")).strip()
+        if candidate and NAME_BIGRAM_RE.fullmatch(candidate) and not _titlecase_stop(candidate):
+            names.append(candidate)
+    for match in NAME_BIGRAM_RE.finditer(head):
+        candidate = match.group(0)
+        if not _titlecase_stop(candidate):
+            names.append(candidate)
+    return list(dict.fromkeys(names))
+
+
 def _guess_authors(doc: dict, title: str | None) -> tuple[list[str], str]:
     """Only return authors we can read off the page; otherwise return [] honestly."""
     page1_blocks = [b for b in doc["blocks"] if b["page"] == 1]
@@ -1275,6 +1454,21 @@ def build_source(doc: dict, case: dict, material: dict | None) -> dict:
     if identifier and page1:
         verified["identifier_in_page1"] = identifier["value"] in page1
 
+    # names that were visible on page 1 but not recorded (author-count gap the caller reports)
+    seen: list[str] = []
+    if not overrides.get("authors"):
+        for block in [b for b in doc.get("blocks") or [] if b.get("page") == 1][:12]:
+            if block.get("kind") in ("caption", "table", "heading"):
+                continue  # headings/titles are not author lines
+            text = block.get("text") or ""
+            if title and text.strip().startswith(title[:40]):
+                continue
+            seen.extend(_permissive_names(text))
+        seen = list(dict.fromkeys(seen))
+        for name in authors:
+            if name in seen:
+                seen.remove(name)
+
     return {
         "file": material.get("file"),
         "sha256": material.get("sha256"),
@@ -1283,6 +1477,7 @@ def build_source(doc: dict, case: dict, material: dict | None) -> dict:
         "pages": len(doc.get("pages") or []),
         "title": title,
         "authors": authors,
+        "authors_seen_but_not_recorded": seen,
         "year": year,
         "year_candidates": year_candidates,
         "venue": venue,
@@ -1332,10 +1527,24 @@ def load_case(case_path: str) -> tuple[dict, list[str]]:
 
 
 def find_case_file(argv_path: str | None) -> str | None:
+    """Locate the case file. The documented path is /input/case.json, but a sandbox may
+    expose neither /input nor /app, so every plausible location is tried before giving up."""
     if argv_path and os.path.isfile(argv_path):
         return os.path.abspath(argv_path)
-    for cand in ("/input/case.json", os.path.join(os.getcwd(), "case.json"),
-                 os.path.join(os.getcwd(), "input", "case.json")):
+    env_path = os.environ.get("PA09_CASE") or os.environ.get("DSH_CASE")
+    if env_path and os.path.isfile(env_path):
+        return os.path.abspath(env_path)
+    cwd = os.getcwd()
+    candidates = [
+        "/input/case.json",
+        "/app/input/case.json",
+        os.path.join(cwd, "case.json"),
+        os.path.join(cwd, "input", "case.json"),
+        os.path.join(cwd, "..", "input", "case.json"),
+        os.path.join(cwd, "..", "..", "input", "case.json"),
+        os.path.join(cwd, "app", "input", "case.json"),
+    ]
+    for cand in candidates:
         if os.path.isfile(cand):
             return os.path.abspath(cand)
     return None

@@ -15,6 +15,7 @@ Pipeline
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections import Counter
 
@@ -125,6 +126,15 @@ FOCUS_PRIORITY = {
     "experiment": 5, "limitations": 6, "introduction": 7, "method": 8, "background": 9,
     "related_work": 10, "appendix": 11, "front_matter": 12, "references": 99,
 }
+# how much a section's paragraphs are worth relative to each other when the budget is split
+FOCUS_WEIGHTS = {
+    "results": 5.0, "analysis": 5.0, "experiment": 4.0, "conclusion": 3.5, "abstract": 3.0,
+    "discussion": 2.5, "limitations": 2.0, "introduction": 1.5, "method": 1.0,
+    "background": 1.0, "related_work": 1.0, "appendix": 1.0, "unspecified": 1.5,
+}
+# headline sections always get a slot when they exist
+FOCUS_MINIMUMS = {"results": 4, "abstract": 2, "conclusion": 2}
+FOCUS_CAP_SHARE = 0.45
 EXCLUDED_CATEGORIES = {"references"}
 CLAUSE_BOUNDARY_RE = re.compile(
     r"(?:;\s+|:\s+|,\s+(?:and|but|while|whereas|which|who|thus|therefore|hence|so that|because|although|"
@@ -243,7 +253,43 @@ def _words(text: str) -> list[str]:
 # --------------------------------------------------------------------------- #
 # 1. focus paragraphs
 # --------------------------------------------------------------------------- #
-def select_focus_blocks(doc: dict, case: dict, max_paragraphs: int = 12) -> tuple[list[dict], list[str]]:
+def allocate_focus_slots(available: dict, budget: int) -> dict:
+    """Split a paragraph budget across sections instead of capping every section at 6.
+
+    The old fixed cap hid a paper's later ablation / comparison paragraphs: with 20 eligible
+    Results paragraphs only six were ever read, so the ablation table and the Berkeley-Parser
+    comparison never became assertions.  This allocator gives headline sections a minimum,
+    then splits the rest by `weight * available` with a single-section cap.
+    """
+    alloc: dict[str, int] = {}
+    remaining = max(0, int(budget))
+    for category, minimum in FOCUS_MINIMUMS.items():
+        if available.get(category) and remaining > 0:
+            take = min(minimum, available[category], remaining)
+            alloc[category] = take
+            remaining -= take
+    categories = [c for c in available if available[c] > alloc.get(c, 0)]
+    if not categories or remaining <= 0:
+        return alloc
+    raw = {c: FOCUS_WEIGHTS.get(c, 1.0) * available[c] for c in categories}
+    total_raw = sum(raw.values()) or 1.0
+    cap = max(2, math.ceil(budget * FOCUS_CAP_SHARE))
+    for _ in range(remaining):
+        best, best_score = None, -1e-9
+        for category in categories:
+            current = alloc.get(category, 0)
+            if current >= min(available[category], cap):
+                continue
+            score = raw[category] / total_raw * budget - current
+            if score > best_score:
+                best, best_score = category, score
+        if best is None:
+            break
+        alloc[best] = alloc.get(best, 0) + 1
+    return alloc
+
+
+def select_focus_blocks(doc: dict, case: dict, max_paragraphs: int = 24) -> tuple[list[dict], list[str]]:
     """Pick the paragraphs whose content carries claims; record why."""
     notes: list[str] = []
     scope_terms = _scope_terms(case)
@@ -287,16 +333,23 @@ def select_focus_blocks(doc: dict, case: dict, max_paragraphs: int = 12) -> tupl
         return (FOCUS_PRIORITY.get(block["section_category"], 20), -density(block), block["block_id"])
 
     ordered = sorted(candidates, key=rank)
-    selected: list[dict] = []
-    per_category: Counter = Counter()
-    per_category_cap = 6
+    if scoped:
+        # an explicit scope is already the selection: take the best-ranked ones up to the budget
+        selected = ordered[:max_paragraphs]
+        notes.append(f"focus paragraphs limited to the case scope ({len(selected)} of {len(ordered)})")
+        selected.sort(key=lambda b: b["block_id"])
+        return selected, notes
+    available: Counter = Counter(block["section_category"] for block in ordered)
+    allocation = allocate_focus_slots(dict(available), max_paragraphs)
+    notes.append("focus allocation by section: " + ", ".join(
+        f"{category}={count}" for category, count in sorted(allocation.items())))
+    selected = []
+    taken: Counter = Counter()
     for block in ordered:
-        if len(selected) >= max_paragraphs:
-            break
         category = block["section_category"]
-        if per_category[category] >= per_category_cap:
+        if taken[category] >= allocation.get(category, 0):
             continue
-        per_category[category] += 1
+        taken[category] += 1
         selected.append(block)
     selected.sort(key=lambda b: b["block_id"])
     return selected, notes
@@ -764,7 +817,7 @@ def measure_numbers(text: str) -> list[str]:
 
 
 def extract_candidates(doc: dict, case: dict, vocab: dict | None = None,
-                       max_paragraphs: int = 12, max_candidates: int = 40) -> dict:
+                       max_paragraphs: int = 24, max_candidates: int = 64) -> dict:
     vocab = vocab or _load_vocab(None)
     matcher = RelationMatcher(vocab)
     focus_blocks, notes = select_focus_blocks(doc, case, max_paragraphs=max_paragraphs)

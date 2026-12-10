@@ -1063,18 +1063,18 @@
       "verification_status": "verified",
       "subject": {
         "text": "Table 1",
-        "type": "unknown",
-        "type_source": "unknown"
+        "type": "method",
+        "type_source": "vocab:relation_role"
       },
       "relation": {
         "type": "measures",
-        "surface": null,
-        "direction_basis": "supplied by reviewer"
+        "surface": "reports",
+        "direction_basis": "surface order: subject precedes the relation trigger"
       },
       "object": {
         "text": "validation accuracy",
-        "type": "unknown",
-        "type_source": "unknown"
+        "type": "metric",
+        "type_source": "lexicon:metric_hint"
       },
       "qualifiers": {},
       "modality": "fact",
@@ -1172,6 +1172,7 @@
         "Ada Q. Example",
         "Bo R. Sample"
       ],
+      "authors_seen_but_not_recorded": [],
       "year": null,
       "year_candidates": [],
       "venue": null,
@@ -1210,6 +1211,11 @@
       "kind": "source_metadata",
       "field": "venue",
       "detail": "not present in the material or case.json; left null"
+    },
+    {
+      "kind": "quality_labels",
+      "detail": "advisory labels on kept assertions (they do not block delivery): claim_too_wide×1, modality_shift×1, negative_claim×2, source_metadata_incomplete×10, sro_incomplete×1, sro_ungrounded×2",
+      "action": "review only the ones that matter for your use; no per-assertion review is required"
     }
   ],
   "submission_meta": {
@@ -1227,6 +1233,7 @@
           "Ada Q. Example",
           "Bo R. Sample"
         ],
+        "authors_seen_but_not_recorded": [],
         "year": null,
         "year_candidates": [],
         "venue": null,
@@ -1329,6 +1336,7 @@
       "Ada Q. Example",
       "Bo R. Sample"
     ],
+    "authors_seen_but_not_recorded": [],
     "year": null,
     "year_candidates": [],
     "venue": null,
@@ -1361,6 +1369,7 @@
       "Ada Q. Example",
       "Bo R. Sample"
     ],
+    "authors_seen_but_not_recorded": [],
     "year": null,
     "year_candidates": [],
     "venue": null,
@@ -1506,7 +1515,9 @@
     "verbatim_claim_ratio": 1.0,
     "verified_evidence_ratio": 1.0,
     "pages": 1,
-    "characters": 1249
+    "characters": 1249,
+    "reviewer_uncertainties": 0,
+    "detected_conflicts": 0
   },
   "method": {
     "name": "nanopublication-assertion-forge",
@@ -1531,6 +1542,7 @@
   },
   "notes": [
     "focus paragraphs selected by section tier then claim-marker density",
+    "focus allocation by section: abstract=1, discussion=1, method=1, results=1",
     "dropped candidates: 2"
   ],
   "schema_version": "1.0"

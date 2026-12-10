@@ -44,8 +44,8 @@ locator 约定：`p{页}:b{段}:c{块内字符起}-{止}`，偏移基于归一�
 | 12 | Even our base model surpasses all previously published models and ensembles, at a fraction of the training cost of any of the competitive models | `outperforms` | our base model → all previously published models and ens… | `p8:b17:c371-515` / clause | claim_too_wide |
 | 13 | On the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41.0 | `achieves` | our big model → a BLEU score of 41.0 | `p8:b18:c0-95` / clause | — |
 | 14 | outperforming all of the previously published single models, at less than 1 / 4 the training cost of the previous state-of-the-art model | `outperforms` | our big model → all of the previously published single … | `p8:b18:c0-235` / sentence | — |
-| 15 | keeping the amount of computation constant, as described in Section 3.2.2 | `asserts` | keeping the amount of computation const… → — | `p9:b23:c0-177` / sentence | sro_incomplete |
-| 16 | While single-head attention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads | `reduces` | quality also → off with too many heads | `p9:b23:c178-289` / clause | — |
+| 15 | We present these results in Table 3 | `asserts` | We present these results in Table 3 → — | `p9:b22:c118-153` / clause | sro_incomplete |
+| 16 | keeping the amount of computation constant, as described in Section 3.2.2 | `asserts` | keeping the amount of computation const… → — | `p9:b23:c0-177` / sentence | sro_incomplete |
 
 证据引文（逐字，用于复核；与上表同序）：
 
@@ -53,8 +53,8 @@ locator 约定：`p{页}:b{段}:c{块内字符起}-{止}`，偏移基于归一�
 - `A002` “Even our base model surpasses all previously published models and ensembles, at a fraction of the training cost of any of the competitive models”
 - `A003` “On the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41.0”
 - `A004` “On the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41.0 , outperforming all of the previously published single models, at less than 1 / 4 the training cost of the previous state-o…”
-- `A005` “In Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions, keeping the amount of computation constant, as described in Section 3.2.2.”
-- `A006` “While single-head attention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads”
+- `A005` “We present these results in Table 3”
+- `A006` “In Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions, keeping the amount of computation constant, as described in Section 3.2.2.”
 
 ## PLOS ONE 10.1371/journal.pone.0170225 (real paper)
 

@@ -116,6 +116,7 @@ def stage_extract(case_path: str, work: str, max_paragraphs: int, max_candidates
         "material": doc.get("material"),
         "extra_materials": doc.get("extra_materials") or [],
         "backend": doc["backend"],
+        "backend_errors": doc.get("backend_errors") or [],
         "backend_probes": backend_notes,
         "text_layer": doc["text_layer"],
         "normalisation": nlib.NORMALISATION,
@@ -622,10 +623,11 @@ def build_assertions(data: dict, decisions: dict, extras: list[dict], *,
         cid = candidate["cid"]
         decision = decisions.get(cid)
         keep_default = True
-        if candidate.get("claim_paraphrased"):
-            keep_default = False
+        # evidence-level failures make an assertion unusable: it is dropped deterministically
+        # (no manual review required) and audited in dropped_assertions.json.
+        evidence_failures = {"numeric_not_in_evidence", "claim_paraphrased", "sro_ungrounded"}
         for check in candidate.get("checks") or []:
-            if check["code"] in ("numeric_not_in_evidence", "claim_paraphrased"):
+            if check["code"] in evidence_failures:
                 keep_default = False
         keep = _as_bool(decision.get("keep") if decision else None, keep_default)
         if decision and _as_bool(decision.get("drop"), False):
@@ -708,13 +710,19 @@ def build_assertions(data: dict, decisions: dict, extras: list[dict], *,
             unresolved.append({"evidence": sid, "reason": "added assertion text is not verbatim in its block",
                                "text": claim[:200]})
             continue
+        drafted = ngrammar.draft_sro(claim, ngrammar.RelationMatcher(VOCAB), VOCAB)
         sro = {
-            "subject": str(extra.get("subject") or "").strip() or None,
-            "relation": str(extra.get("relation") or "asserts"),
-            "object": str(extra.get("object") or "").strip() or None,
-            "subject_type": "unknown", "object_type": "unknown",
-            "relation_surface": None, "voice": "active",
-            "direction_basis": "supplied by reviewer", "subject_source": "reviewer_or_model",
+            "subject": str(extra.get("subject") or "").strip() or drafted.get("subject"),
+            "relation": str(extra.get("relation") or drafted.get("relation") or "asserts"),
+            "object": str(extra.get("object") or "").strip() or drafted.get("object"),
+            "subject_type": drafted.get("subject_type", "unknown"),
+            "object_type": drafted.get("object_type", "unknown"),
+            "subject_type_source": drafted.get("subject_type_source", "vocab:relation_role"),
+            "object_type_source": drafted.get("object_type_source", "vocab:relation_role"),
+            "relation_surface": drafted.get("relation_surface"),
+            "voice": drafted.get("voice", "active"),
+            "direction_basis": drafted.get("direction_basis") or "surface order",
+            "subject_source": "reviewer_or_model" if extra.get("subject") else drafted.get("subject_source", "surface"),
         }
         record = _build_assertion(
             corpus, block, sentence, claim, sro,
@@ -901,9 +909,149 @@ def _declared_type(path: str) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# stage 3: assemble result
+# uncertainty detection (conflicts the script can prove, so the agent need not hunt them)
 # --------------------------------------------------------------------------- #
-def assemble(data: dict, built: dict, *, elapsed: dict, selfcheck: dict | None = None) -> dict:
+METRIC_RE = re.compile(
+    r"\b(bleu|accuracy|f1|precision|recall|auc|perplexity|wer|error\s+rate|score)\b", re.I)
+VALUE_RE = re.compile(r"(?<![\w./(\[])(\d{1,3}(?:\.\d+)?|\d+\.\d+)\s*%?")
+REF_PREFIX_RE = re.compile(r"(?:table|tab\.?|figure|fig\.?|section|sec\.?|row|rows|equation|eq\.?|"
+                           r"appendix|wmt|version|v)\s*$", re.I)
+
+
+DELTA_CONTEXT_RE = re.compile(
+    r"(?:by|than|worse|better|lower|higher|improvement|improv\w*|gain\w*|drop\w*|reduc\w*|"
+    r"increase\w*|decrease\w*|points?\s+(?:better|worse)?|within|up to|over|under|about|nearly)\s*$",
+    re.I)
+DELTA_SUFFIX_RE = re.compile(r"^\s*(?:worse|better|lower|higher|points?|times|%)\b", re.I)
+
+
+def _metric_values(text: str) -> list[tuple[str, str]]:
+    """(metric, value) pairs that read as a reported score, not a delta, year or reference id."""
+    pairs: list[tuple[str, str]] = []
+    for metric in METRIC_RE.finditer(text or ""):
+        name = metric.group(1).lower()
+        before = text[max(0, metric.start() - 16): metric.start()]
+        after = text[metric.end(): metric.end() + 48]
+        if not DELTA_SUFFIX_RE.search(after):
+            for value in VALUE_RE.finditer(before):
+                number = value.group(1)
+                if re.fullmatch(r"(?:19|20)\d{2}", number):
+                    continue
+                context = before[max(0, value.start() - 14): value.start()]
+                if DELTA_CONTEXT_RE.search(context) or REF_PREFIX_RE.search(context):
+                    continue
+                pairs.append((name, number))
+        for value in VALUE_RE.finditer(after):
+            number = value.group(1)
+            if re.fullmatch(r"(?:19|20)\d{2}", number):
+                continue
+            context = after[max(0, value.start() - 14): value.start()]
+            if DELTA_CONTEXT_RE.search(context) or REF_PREFIX_RE.search(context) \
+                    or context.rstrip().endswith("["):
+                continue
+            try:
+                if not (0.0 <= float(number) <= 200.0):
+                    continue
+            except ValueError:
+                continue
+            pairs.append((name, number))
+    return pairs
+
+
+def detect_numeric_conflicts(corpus: dict, limit: int = 4) -> list[dict]:
+    """Same metric, different reported values, in different paragraphs -> a real conflict.
+
+    The blind run had to hunt for "41.0 in the results paragraph vs 41.8 in the abstract" by
+    hand, which cost most of its step budget.  This detection is deliberately narrow: the
+    value must sit next to the metric and must not be a year / table id.
+    """
+    per_metric: dict[str, dict[str, dict]] = {}
+    for sentence in corpus.get("sentences") or []:
+        if sentence.get("kind") in ("table", "reference", "header_footer"):
+            continue  # table cells produce column-fragmented numbers, not reported scores
+        text = sentence.get("text") or ""
+        for metric, number in _metric_values(text):
+            per_metric.setdefault(metric, {}).setdefault(number, {
+                "locator": sentence.get("locator"), "sentence": text[:200]})
+    findings: list[dict] = []
+    seen_signatures: set[tuple[str, ...]] = set()
+    for metric, numbers in sorted(per_metric.items(), key=lambda item: (item[0] == "score", item[0])):
+        if len(numbers) < 2:
+            continue
+        locators = {entry["locator"].split(":c")[0] for entry in numbers.values()}
+        if len(locators) < 2:
+            continue
+        signature = tuple(sorted(numbers))
+        if signature in seen_signatures:
+            continue
+        seen_signatures.add(signature)
+        findings.append({
+            "kind": "numeric_conflict",
+            "detail": f"the same metric ({metric}) is reported with different values: "
+                      + ", ".join(sorted(numbers, key=lambda x: float(x) if x.replace('.', '', 1).isdigit() else 0)[:6])
+                      + " — keep all of them, do not average or silently pick one",
+            "locations": [{"locator": entry["locator"], "quote": entry["sentence"]}
+                          for entry in list(numbers.values())[:6]],
+        })
+        if len(findings) >= limit:
+            break
+    return findings
+
+
+def detect_source_uncertainties(source: dict, doc: dict) -> list[dict]:
+    findings: list[dict] = []
+    years = source.get("year_candidates") or []
+    if len(years) > 1:
+        findings.append({
+            "kind": "year_conflict",
+            "detail": "several years appear in the material: "
+                      + ", ".join(f"{item['year']} ({item['source']})" for item in years),
+            "action": f"kept {source.get('year')} as the value, provenance in source.extraction_method",
+        })
+    authors = source.get("authors") or []
+    visible = source.get("authors_seen_but_not_recorded") or []
+    if authors and visible:
+        findings.append({
+            "kind": "author_count_mismatch",
+            "detail": f"{len(visible)} further name-like token(s) were visible on page 1 but not "
+                      f"recorded as authors: {', '.join(visible[:10])}",
+            "action": "recorded only the names read before the affiliation marker; the rest stay unresolved",
+        })
+    return findings
+
+
+def read_augment(paths: list[str] | None) -> tuple[list[dict], list[dict]]:
+    """Reviewer-supplied uncertainties/conflicts: `--augment` files or work/uncertainties.json."""
+    items: list[dict] = []
+    errors: list[dict] = []
+    for path in paths or []:
+        try:
+            payload = json.loads(open(path, "r", encoding="utf-8-sig").read())
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append({"file": path, "error": str(exc)[:200]})
+            continue
+        rows = payload.get("uncertainties") if isinstance(payload, dict) else payload
+        if not isinstance(rows, list):
+            errors.append({"file": path, "error": "expected a list or {'uncertainties': [...]}"})
+            continue
+        for row in rows[:40]:
+            if isinstance(row, str):
+                items.append({"kind": "reviewer_supplied", "detail": row[:400]})
+            elif isinstance(row, dict):
+                item = {str(key): value for key, value in row.items()}
+                item.setdefault("kind", "reviewer_supplied")
+                items.append(item)
+    return items, errors
+
+
+def _flatten_uncertainty(item) -> str:
+    if isinstance(item, str):
+        return item
+    if isinstance(item, dict):
+        return str(item.get("detail") or item.get("reason") or json.dumps(item, ensure_ascii=False))
+    return str(item)
+def assemble(data: dict, built: dict, *, elapsed: dict, selfcheck: dict | None = None,
+             augment_files: list[str] | None = None) -> dict:
     corpus = data["corpus"]
     case = data["case"]
     source = corpus.get("source") or {}
@@ -941,6 +1089,30 @@ def assemble(data: dict, built: dict, *, elapsed: dict, selfcheck: dict | None =
         uncertainties.append({"kind": "assertion", "detail": item})
     for warning in corpus.get("warnings") or []:
         uncertainties.append({"kind": "extraction", "detail": warning})
+    # conflicts the script can prove, so nobody has to hunt for them by hand
+    material = corpus.get("material") or {}
+    detected = detect_numeric_conflicts(corpus) + detect_source_uncertainties(source, material)
+    uncertainties.extend(detected)
+    # a compact, honest summary of the advisory labels carried by the kept assertions
+    label_counts = _labels(assertions)
+    if label_counts:
+        uncertainties.append({
+            "kind": "quality_labels",
+            "detail": "advisory labels on kept assertions (they do not block delivery): "
+                      + ", ".join(f"{code}×{count}" for code, count in sorted(label_counts.items())),
+            "action": "review only the ones that matter for your use; no per-assertion review is required",
+        })
+    # reviewer/model supplied uncertainties (--augment files, or work/uncertainties.json)
+    augment_default = os.path.join(data.get("state", {}).get("work") or "", "uncertainties.json")
+    augment_paths = list(augment_files or [])
+    if os.path.isfile(augment_default) and not augment_paths:
+        augment_paths = [augment_default]
+    supplied, augment_errors = read_augment(augment_paths)
+    uncertainties.extend(supplied)
+    coverage["reviewer_uncertainties"] = len(supplied)
+    coverage["detected_conflicts"] = len(detected)
+    for error in augment_errors:
+        uncertainties.append({"kind": "augment_error", "detail": error})
 
     limitations = [
         "page/block/character locators refer to the text after normalisation "
@@ -951,8 +1123,16 @@ def assemble(data: dict, built: dict, *, elapsed: dict, selfcheck: dict | None =
     ]
 
     degradations = []
-    if corpus.get("text_layer") != "present":
-        degradations.append({"field": "assertions", "reason": "no text layer to extract evidence from"})
+    if corpus.get("text_layer") == "unreadable":
+        degradations.append({"field": "assertions",
+                             "reason": "no available PDF backend could read the material: "
+                                       + "; ".join((corpus.get("backend_errors") or [])[:6])})
+    elif corpus.get("text_layer") != "present":
+        reason = "no text layer to extract evidence from"
+        if (corpus.get("material") or {}).get("material_kind") == "pdf":
+            reason += (" (backend opened the PDF but found no decodable text: scanned image, "
+                       "outlined text, or a font encoding without a Unicode mapping)")
+        degradations.append({"field": "assertions", "reason": reason})
     if not assertions:
         degradations.append({"field": "assertions", "reason": "no assertion passed the evidence checks"})
     degradations.extend({"field": item["field"], "reason": item["reason"]} for item in built.get("missing_fields", []))
@@ -960,8 +1140,9 @@ def assemble(data: dict, built: dict, *, elapsed: dict, selfcheck: dict | None =
         degradations.append({"field": "assertions",
                              "reason": f"{len(built['parse_errors'])} decision line(s) could not be parsed"})
     if built.get("truncated"):
-        degradations.append({"field": "assertions",
-                             "reason": f"{built['truncated']} assertion(s) over --max-assertions were left out"})
+        # a deliberate cap, not a failure: omitted assertions stay audited in
+        # dropped_assertions.json and in coverage.truncated
+        coverage["truncated"] = built["truncated"]
     if corpus.get("text_layer") == "present" and corpus.get("has_geometry") is False and \
             (corpus.get("material") or {}).get("material_kind") == "pdf":
         degradations.append({"field": "assertions",
@@ -1148,12 +1329,13 @@ def _finalise(data: dict, work: str, out: str, args) -> int:
     built["evidence"] = _evidence_report(built["assertions"], data["corpus"])
 
     # 1. first pass: canonical values (no degradations yet)
-    draft = assemble(data, built, elapsed={"total_seconds": 0.0})
+    draft = assemble(data, built, elapsed={"total_seconds": 0.0}, augment_files=args.augment)
     filled, mapping, missing = map_contract_fields([spec.path for spec in contract.fields], draft["values"])
     built["missing_fields"] = missing
 
     # 2. second pass: degradations now know about the unfillable contract fields
-    values = assemble(data, built, elapsed={"total_seconds": round(time.time() - started, 2)})
+    values = assemble(data, built, elapsed={"total_seconds": round(time.time() - started, 2)},
+                      augment_files=args.augment)
     canonical = values["values"]
 
     # 3. result.json = contract fields (declared names) + canonical record + submission_meta
@@ -1251,8 +1433,13 @@ def _finalise(data: dict, work: str, out: str, args) -> int:
     _write(os.path.join(out, "dropped_assertions.json"), {
         "dropped": built["dropped"],
         "unresolved": built["unresolved"],
+        "omitted_candidates": [
+            {"reason": item.get("reason"), "sid": item.get("sid"), "text": item.get("text")}
+            for item in (data["candidates"].get("dropped") or [])[:120]
+        ],
         "parse_errors": parse_errors,
-        "note": "candidates that could not be bound to a verbatim evidence span are listed here, not in result.json",
+        "note": "assertion-level drops and the candidate-level omissions are both listed here; "
+                "nothing rejected by an evidence check is written into result.json",
     })
     if not args.no_jsonld:
         _write(os.path.join(out, "nanopublications.jsonld"), _jsonld(built["assertions"], data["state"]))
@@ -1451,12 +1638,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--case", default=None, help="path to case.json (default: auto-detect /input/case.json)")
     parser.add_argument("--work", default=None, help="working directory (default: /app/work)")
     parser.add_argument("--out", default=None, help="output directory (default: /app/output)")
-    parser.add_argument("--max-paragraphs", type=int, default=16, help="focus paragraphs to mine")
-    parser.add_argument("--max-candidates", type=int, default=48, help="candidate assertions to draft")
-    parser.add_argument("--max-assertions", type=int, default=28, help="assertions written to result.json")
+    parser.add_argument("--max-paragraphs", type=int, default=24, help="focus paragraphs to mine")
+    parser.add_argument("--max-candidates", type=int, default=64, help="candidate assertions to draft")
+    parser.add_argument("--max-assertions", type=int, default=36, help="assertions written to result.json")
     parser.add_argument("--exclude-captions", action="store_true",
                         help="drop candidates whose evidence is only a figure/table caption")
     parser.add_argument("--no-jsonld", action="store_true", help="skip the JSON-LD projection")
+    parser.add_argument("--augment", action="append", default=None, metavar="FILE",
+                        help="JSON file with reviewer-supplied uncertainties/conflicts "
+                             "(also auto-read from work/uncertainties.json)")
     return parser
 
 
