@@ -15,7 +15,26 @@ text and runs offline with the Python standard library unless a directory says o
 | [`pa06-structured-reading-notes/`](pa06-structured-reading-notes/) | 文献总结与结构化笔记 (Reading 10) | `product-arena-06-6d8cf72b` | One command turns a paper into section-aligned notes with six fixed fields, a `p<page>:b<block>` anchor behind every claim, and an honest split between "material gap" (`not_reported`) and "task incomplete" (`partial`). Ships a stdlib-only PDF reader so it still runs when no PDF library is installed. |
 | [`pa10-knowledge-graph/`](pa10-knowledge-graph/) | 文献知识图谱构建 (Reading 15 · Knowledge Graphs) | `product-arena-10-760d1a0b` | Builds one queryable cross-paper graph from two papers: entity/relation extraction with verbatim anchors, deliberately-kept cross-paper conflicts, at least three real queries with their results, and a stdlib-only PDF reader so it still runs with no PDF library installed. |
 
-## Conventions used by both Skills
+## How to verify a Skill in 3 minutes
+
+Everything here runs offline on the Python standard library — no API key, no network, no
+third-party PDF library. Copy one directory to `/skills/weekly-skill` (or any local path),
+then run its one command against the synthetic case shipped in that directory:
+
+| Skill | Smoke command (from the skill directory) | Then check |
+|---|---|---|
+| `pa01-research-paper-translation` | `python scripts/tl.py prepare --case examples/synthetic_case.json --work /tmp/w --out /tmp/o` | `python scripts/tl.py validate --work /tmp/w --out /tmp/o` exits 0 |
+| `pa06-structured-reading-notes` | `python scripts/notes.py run --case examples/case.example.json --out /tmp/o --work /tmp/w` | `result.json` has `case_id`, the six note fields, and `submission_meta.status` |
+| `pa08-research-pdf-parsing` | `python scripts/parse_pdf.py --pdf <any.pdf> --out /tmp/parse` | parsed blocks carry `p<page>:b<block>` locators; re-quoting a block finds it in the PDF |
+| `pa09-nanopublication` | `python scripts/nano.py all --case examples/synthetic_case.json --work /tmp/w --out /tmp/o` | `python scripts/nano.py selfcheck --case examples/synthetic_case.json --work /tmp/w --out /tmp/o` exits 0 |
+| `pa10-knowledge-graph` | `python scripts/kg.py run --case examples/example_case.json --work /tmp/w --out /tmp/o` | `python scripts/kg.py selfcheck --out /tmp/o` exits 0 |
+
+The synthetic example files are **not** answers to the evaluation cases; they exist so a
+reviewer can run the pipeline end to end and inspect the evidence format. Each directory
+also ships `references/LIMITS.md` (what the Skill refuses to guess) and, where relevant, a
+`SUBMISSION.md` mapping the implementation to the challenge's scoring dimensions.
+
+## Conventions used by the Skills
 
 - **Contract-driven output.** The evaluation platform supplies `output_contract` at run
   time; the Skills normalise several plausible shapes (list / name→type / JSON Schema /
